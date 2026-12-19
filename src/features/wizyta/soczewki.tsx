@@ -541,19 +541,29 @@ export function SoczewkiZamowienie({ cennik, salony, dzis }: { cennik: CennikSoc
   );
 
   const inne = (
-    <Pytanie
-      karta={karta}
-      salony={salony}
-      tekst={pytanie}
-      onTekst={setPytanie}
-      osoba={osoba}
-      onOsoba={zmienOsobe}
-      moceStart={wlasneMoce ? oczy : [{ sfera: 0 }, { sfera: 0 }]}
-      onWyslane={() => {
-        szyna.emit("dane:zmiana", { kolekcja: "zapytania" });
-        void przejdz("wyslane", { naGore: true, fokus: ".wz-ok .stan", zmien: () => setPytanie("") });
-      }}
-    />
+    <>
+      <button
+        type="button"
+        className="so-wroc"
+        onClick={() => void przejdz("wybor", { fokus: '.so-seg-firmy button[aria-pressed="true"]', zawsze: true })}
+      >
+        <Ikona nazwa="strzalka" />
+        {k.pytanie.wroc}
+      </button>
+      <Pytanie
+        karta={karta}
+        salony={salony}
+        tekst={pytanie}
+        onTekst={setPytanie}
+        osoba={osoba}
+        onOsoba={zmienOsobe}
+        moceStart={wlasneMoce ? oczy : [{ sfera: 0 }, { sfera: 0 }]}
+        onWyslane={() => {
+          szyna.emit("dane:zmiana", { kolekcja: "zapytania" });
+          void przejdz("wyslane", { naGore: true, fokus: ".wz-ok .stan", zmien: () => setPytanie("") });
+        }}
+      />
+    </>
   );
   const wyslane = (
     <div className="wz-ok">

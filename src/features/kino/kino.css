@@ -1067,17 +1067,11 @@ html[data-tekst="duzy"] .nm-pod {
   }
 }
 
-/* ================= Litery: krótko przypięta tablica, film i hasła grają same (tablica.ts) ================= */
-.kn-litery {
+/* Tablica płynie razem ze stroną. Zostawiamy miejsce na menu i dolny pasek. */
+.kn-litery, .kn-sc2 {
   position: relative;
 }
-/* wysokości w svh: pasek przeglądarki na telefonie nie zmienia długości przypięcia.
-   Przypięcie to 80svh (kilka ząbków kółka, jedno machnięcie palcem): przy zwykłym przewijaniu bez postoju film zdąży dojść
-   do ostrej tablicy, a pustej drogi po nim prawie nie ma.
-   W pionie: menu, tablica, --sc2-luka, bańka z hasłem, --sc2-odstep, stały dolny pasek. Tablica bierze resztę. */
 .kn-sc2 {
-  position: relative;
-  height: 180svh;
   --sc2-gora: clamp(106px, 15svh, 156px);
   --sc2-pasek: calc(var(--dol-dol, 18px) + 62px);
   --sc2-luka: clamp(22px, 4svh, 46px);
@@ -1086,9 +1080,8 @@ html[data-tekst="duzy"] .nm-pod {
   --sc2-b: calc(var(--sc2-fs) * 1.9);
 }
 .kn-sc2-przyp {
-  position: sticky;
-  top: 0;
-  height: 100svh;
+  position: relative;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1141,17 +1134,6 @@ html[data-tekst="duzy"] .nm-pod {
 .kn-sc2[data-spi] :is(.kn-sc2-pl, .kn-sc2-ramka > canvas, .kn-sc2-szklo) {
   visibility: hidden;
 }
-.kn-sc2[data-spi] .kn-sc2-przyp {
-  position: relative;
-}
-/* dotyk: przypięta scena maluje się po sąsiednich sekcjach. Wcześniej była pod nimi i każda następna sekcja dostawała
-   własną warstwę wysoką na kilka ekranów (w sumie ponad 160 MB) */
-@media (pointer: coarse) {
-  .kn-litery {
-    z-index: 1;
-  }
-}
-
 /* bańka: pole ma stały rozmiar (najdłuższe hasło i oddech), szkło w środku rysuje banka.ts */
 .kn-sc2-banka {
   position: relative;
@@ -1337,12 +1319,8 @@ html[data-tekst="duzy"] .nm-pod {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kn-sc2 {
-    height: auto;
-  }
   .kn-sc2-przyp {
-    position: relative;
-    height: auto;
+    min-height: 0;
     gap: 40px;
     padding-bottom: 60px;
   }

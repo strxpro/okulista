@@ -1,19 +1,10 @@
-import { okno, przewiniecie } from "@/lib/klatka";
+import { okno } from "@/lib/klatka";
 import { clamp, czyDotyk, mix, ss } from "@/lib/ruch";
 import { Banka, type WarstwyBanki } from "./banka";
 import { budzetPamieci, gestosc, okladka, plotno, rysujKlatke, uzyjSekwencji, type Sekwencja } from "./silnik";
 
 /*
- * SCENA Z TABLICĄ: film gra sam, we własnym czasie; przewijanie tylko go włącza, wyłącza i lekko zmienia mu tempo.
- * Klatki z Blendera (tablica2): okulary wlatują, obracają się i siadają przed tablicą, potem kamera wjeżdża w soczewkę
- * i cała tablica łapie ostrość.
- *   1. Blok zajmuje ponad pół ekranu (PROGI): film rusza od początku i dochodzi do ostrej tablicy, także gdy strona stanie.
- *   2. Tablica znika z ekranu, w dół albo w górę: film cofa się, kilka razy szybciej. Zawrócenie w trakcie zmienia tylko
- *      prędkość głowicy, więc klatka nigdy nie przeskakuje. Postój w pół drogi, z tablicą dalej na ekranie: film wraca do końca.
- *   3. Cały blok poza ekranem: głowica wraca na początek, następne wejście gra od nowa.
- * Tempo: rampa prędkości (RAMPA) razy 0,85 (spokojnie albo postój) do 1,5 (szybki przelot), z wygładzonej zmiany scrollY,
- * więc tak samo z Lenis i z palcem. Głowica czeka na klatki w dwóch miejscach: przed wlotem i z okularami przed tablicą.
- *
+ * Położenie ramki wyznacza klatkę okularów w obu kierunkach przewijania.
  * Hasło pod tablicą żyje własnym czasem: pięć zdań, zmiana co 4 s, dopóki sekcja jest na ekranie. Zdania przetapiają się
  * jedno w drugie (rozmyte warstwy pod progiem alfa, filtr SVG; w spoczynku bez filtra), a szklana bańka (banka.ts) rozciąga
  * się do nowej szerokości. Kursor albo fokus na bańce zatrzymuje zmianę.
@@ -23,46 +14,7 @@ import { budzetPamieci, gestosc, okladka, plotno, rysujKlatke, uzyjSekwencji, ty
 const N = 80,
   WIDAC = 58,
   OSTR: [number, number] = [52.5, 57.2],
-  /** okulary siedzą przed tablicą w klatkach 25..44; tu film czeka na klatki wjazdu w soczewkę, jeśli jeszcze ich nie ma */
-  POSTOJ = 41,
   WJAZD = 44,
-  /** rampa prędkości [s, klatek na sekundę]: szybki wlot, wolniejszy obrót, chwila przed tablicą, szybko w soczewkę, lądowanie */
-  RAMPA: [number, number][] = [
-    [0, 32],
-    [0.12, 40],
-    [0.42, 24],
-    [0.8, 23],
-    [1.05, 28],
-    [1.6, 24],
-    [1.8, 24],
-    [2.1, 31],
-    [2.45, 30],
-    [2.9, 21],
-  ],
-  CZAS = RAMPA[RAMPA.length - 1][0],
-  /**
-   * Fazy filmu: [jaką część tablicy widać, jaką część ekranu zajmuje blok], od ilu film idzie do przodu; poniżej cofa się.
-   * Film obejrzany do końca cofa się, gdy tylko tablica zaczyna wyraźnie uciekać z ekranu (UCIEKA), żeby wyjście było widać,
-   * i wraca z całą tablicą. Ten, który jeszcze gra, dostaje chwilę dłużej.
-   */
-  PROGI = {
-    czeka: [0.6, 0.52],
-    gra: [0.55, 0.45],
-    obejrzany: [0.84, 0.45],
-    wychodzi: [0.9, 0.45],
-  },
-  /** wysokości ekranu na s: od tylu wyjście jest wyraźne; poniżej CISZA_OD przez CISZA_S sekund strona stoi */
-  UCIEKA = 0.35,
-  CISZA_OD = 0.12,
-  CISZA_S = 0.25,
-  /** mnożnik tempa dla prędkości przewijania [wysokości ekranu na sekundę, tempo] */
-  TEMPO: [[number, number], [number, number]] = [
-    [0.3, 0.85],
-    [1.6, 1.5],
-  ],
-  /** film wstecz: ile razy szybciej (razy tempo), a na samej planszy, bez okularów w kadrze, zawsze tyle samo */
-  WSTECZ = 2.6,
-  WSTECZ_PLANSZA = 6,
   /** plansza [skala, x, y] na początku i na końcu filmu; bez manifestu klatek (mniej ruchu, awaria) wystarczą te dwa stany */
   START: [number, number, number] = [1, 0, 0],
   KONIEC: [number, number, number] = [1.258, 0, 0.0927],
@@ -74,33 +26,6 @@ const N = 80,
 
 /** przesunięcie w trakcie przemiany: na dotyku bez 3D, które robi z każdego słowa osobną warstwę */
 const wBok = (x: number) => (czyDotyk() ? `translate(${x.toFixed(2)}px)` : `translate3d(${x.toFixed(2)}px,0,0)`);
-
-/** klatka filmu w chwili t (s): całka z rampy, doprowadzona dokładnie do ostatniej klatki */
-const klatkaFilmu = (() => {
-  const n = 300,
-    c = new Float64Array(n + 1);
-  for (let i = 1; i <= n; i++) {
-    const t = ((i - 0.5) / n) * CZAS,
-      k = Math.max(
-        1,
-        RAMPA.findIndex(([x]) => x >= t),
-      ),
-      [a, va] = RAMPA[k - 1],
-      [b, vb] = RAMPA[k];
-    c[i] = c[i - 1] + mix(va, vb, ss(a, b, t));
-  }
-  return (t: number) => {
-    const x = clamp(t / CZAS) * n,
-      i = Math.min(n - 1, x | 0);
-    return (mix(c[i], c[i + 1], x - i) / c[n]) * (N - 1);
-  };
-})();
-/** chwila (s) pod koniec postoju okularów przed tablicą */
-const T_POSTOJ = (() => {
-  let t = 0;
-  while (klatkaFilmu(t) < POSTOJ) t += 0.005;
-  return t;
-})();
 
 /**
  * Co którą klatkę pobrać i zdekodować. Co drugą tylko tam, gdzie pamięci jest naprawdę mało (do 2 GB): film gra w czasie,
@@ -130,20 +55,10 @@ export class Tablica {
   private m: Sekwencja | null = null;
   private plansza: [number, number, number][] | null = null;
   private oddaj: (() => void) | null = null;
-  /** głowica filmu (s), jej prędkość (s filmu na s, ujemna wstecz), klatka i faza */
-  private t = 0;
-  private v = 0;
   private poz = 0;
-  private faza: keyof typeof PROGI = "czeka";
-  /** klatek nie udało się pobrać: gra sama plansza */
-  private bezKlatek = false;
-  /** wygładzona prędkość przewijania (wysokości ekranu na s) i ostatnie scrollY */
-  private pred = 0;
-  private y = 0;
-  /** prędkość w tej chwili, od ilu s strona stoi i ile tablicy było widać klatkę temu */
-  private teraz = 0;
-  private stoi = 0;
-  private widac = 0;
+  private wstecz = false;
+  private fazaSpoczynku = 0;
+  private poprzedniPostep = 0;
   private krok = 1;
   /** ile klatek naraz mieści się w pamięci */
   private okno = 32;
@@ -161,8 +76,7 @@ export class Tablica {
   private sprzatanie: (() => void)[] = [];
   private spi = false;
   private zniszczona = false;
-  /** pomiary z fazy czytania wspólnej klatki (lib/klatka.ts): scrollY, wysokość okna, ramka, blok, szerokość ramki */
-  private zm: { y: number; ih: number; r: DOMRect; b: DOMRect; w: number } | null = null;
+  private zm: { postep: number; w: number } | null = null;
 
   constructor(e: ElementyTablicy, reduced: () => boolean) {
     this.e = e;
@@ -216,13 +130,7 @@ export class Tablica {
       { rootMargin: "110% 0px" },
     );
     blisko.observe(e.blok);
-    /* cały blok poza ekranem: film wraca na początek i następnym razem gra od nowa */
-    const poza = new IntersectionObserver((es) => !es[es.length - 1].isIntersecting && this.odNowa());
-    poza.observe(e.blok);
-    this.sprzatanie.push(() => {
-      blisko.disconnect();
-      poza.disconnect();
-    });
+    this.sprzatanie.push(() => blisko.disconnect());
     if (czyDotyk()) {
       const daleko = new IntersectionObserver((es) => this.sen(!es[es.length - 1].isIntersecting), { rootMargin: "150% 0px" });
       daleko.observe(e.blok);
@@ -245,13 +153,6 @@ export class Tablica {
     this.rysuj();
   }
 
-  private odNowa() {
-    if (this.reduced()) return;
-    this.t = this.v = this.poz = this.pred = 0;
-    this.faza = "czeka";
-    this.rysuj();
-  }
-
   private wczytaj() {
     const { tlo, mgla, ostre, blok } = this.e;
     for (const i of [tlo, mgla, ostre]) if (!i.src && i.dataset.src) i.src = i.dataset.src;
@@ -260,7 +161,7 @@ export class Tablica {
       () => {},
     );
     /* bez ruchu film nie gra: wystarczy ostra plansza (i ona sama łapie ostrość, gdyby ktoś potem włączył ruch) */
-    if (this.reduced()) return void (this.bezKlatek = true);
+    if (this.reduced()) return;
     let proby = 0;
     const film = () => {
       if (this.zniszczona) return;
@@ -282,7 +183,6 @@ export class Tablica {
           this.oddaj = null;
           if (this.zniszczona) return;
           /* bez klatek: sama plansza łapie ostrość, hasła działają dalej; klatki mogą jeszcze dojść */
-          this.bezKlatek = true;
           if (proby++ < 4) return void setTimeout(film, 3000 * proby);
           console.warn(e instanceof Error ? e.message : e);
         },
@@ -388,76 +288,19 @@ export class Tablica {
     hasla.style.filter = ruch ? "url(#kn-sc2-morf)" : "";
   }
 
-  /* ---------- film ---------- */
-  /** tempo z prędkości przewijania: rośnie od razu, opada powoli, więc szybki wjazd czuć w całym filmie, bez skoków */
-  private tempo(dt: number, przerwa: number) {
-    const y = this.zm ? this.zm.y : window.scrollY,
-      dy = Math.abs(y - this.y) / (this.zm ? this.zm.ih : innerHeight);
-    this.y = y;
-    /* skok z menu albo powrót do karty to nie przewijanie */
-    const teraz = przerwa > 0.2 || dy > 0.6 ? 0 : dy / Math.max(0.004, przerwa);
-    this.pred += (teraz - this.pred) * (1 - Math.exp(-dt * (teraz > this.pred ? 7 : 1.3)));
-    this.teraz += (teraz - this.teraz) * (1 - Math.exp(-dt * 14));
-    this.stoi = this.teraz < CISZA_OD ? this.stoi + dt : 0;
-    const [[p0, a], [p1, b]] = TEMPO;
-    return mix(a, b, clamp((this.pred - p0) / (p1 - p0)));
-  }
-
-  /** czy film ma iść do przodu; progi kolejnych faz są rozsunięte, więc na granicy nic nie drga */
-  private naEkranie() {
-    const zm = this.zm,
-      ih = zm ? zm.ih : innerHeight,
-      r = zm ? zm.r : this.e.ramka.getBoundingClientRect(),
-      b = zm ? zm.b : this.e.blok.getBoundingClientRect(),
-      tablica = (Math.min(ih, r.bottom) - Math.max(0, r.top)) / (r.height || 1),
-      blok = (Math.min(ih, b.bottom) - Math.max(0, b.top)) / ih,
-      ucieka = tablica < this.widac && this.teraz > UCIEKA;
-    this.widac = tablica;
-    /* kto tylko kawałek zjechał albo zatrzymał się w drodze do wyjścia, patrzy na ostrą tablicę, a nie na rozmytą */
-    const spokoj = this.faza === "obejrzany" ? !ucieka : this.faza === "wychodzi" && this.stoi > CISZA_S,
-      [pt, pb] = PROGI[spokoj ? "gra" : this.faza];
-    if (tablica < pt || blok < pb) {
-      if (this.faza === "gra") this.faza = "czeka";
-      if (this.faza === "obejrzany") this.faza = "wychodzi";
-      return false;
-    }
-    /* po skoku z menu stronę zasłania jeszcze soczewka teleportu: film czeka, aż się otworzy */
-    if (!this.t && this.faza !== "gra" && document.querySelector<HTMLElement>(".tele")?.style.display === "grid") return false;
-    if (this.faza !== "obejrzany") this.faza = this.t === CZAS && tablica >= PROGI.wychodzi[0] ? "obejrzany" : "gra";
-    return true;
-  }
-
-  /** klatki od..do zdekodowane (najwyżej tyle, ile mieści się w pamięci) */
-  private saKlatki(od: number, ile: number) {
-    const m = this.m;
-    if (!m) return this.bezKlatek;
-    for (let i = od; i < od + ile; i += this.krok) if (!m.jest(i)) return false;
-    return true;
-  }
-
-  /** przesuwa głowicę o dt */
-  private graj(dt: number, tempo: number) {
-    const gra = this.naEkranie();
-    let cel = gra ? tempo : this.poz > WIDAC ? -WSTECZ_PLANSZA : -WSTECZ * tempo,
-      koniec = CZAS;
-    if (gra && this.t <= T_POSTOJ) {
-      if (!this.t) {
-        if (!this.saKlatki(0, Math.min(24, this.okno * 0.7))) return;
-        /* okulary są jeszcze poza kadrem: wlot od razu z pełną prędkością */
-        this.v = tempo;
-      }
-      /* bez klatek wjazdu w soczewkę głowica miękko staje, dopóki nie dojdą */
-      if (!this.saKlatki(WJAZD, Math.min(WIDAC + 1 - WJAZD, this.okno * 0.7))) {
-        koniec = T_POSTOJ;
-        cel = Math.min(cel, (T_POSTOJ - this.t) * 2);
-      }
-    }
-    /* na końcu filmu plansza i tak rusza miękko (najazd kamery wyhamowuje), więc wyjście bierze prędkość od razu */
-    if (!gra && this.t === CZAS) this.v = cel;
-    this.v += (cel - this.v) * (1 - Math.exp(-dt * 8));
-    this.t = clamp(this.t + this.v * dt, 0, koniec);
-    if ((this.t === 0 && this.v < 0) || (this.t === CZAS && this.v > 0)) this.v = 0;
-    this.poz = klatkaFilmu(this.t);
+  /* Pozycja zamiast zegara: dwukrotnie szybszy gest przesuwa film dwukrotnie szybciej.
+     Na postoju okulary delikatnie kołyszą się, bez zapętlania całego najazdu. */
+  private graj(dt: number) {
+    if (!this.zm) return;
+    const { postep } = this.zm;
+    const ruch = Math.abs(postep - this.poprzedniPostep);
+    this.poprzedniPostep = postep;
+    const spokoj = 1 - ss(0, 0.04, ruch / Math.max(dt, 0.001));
+    this.fazaSpoczynku += dt * spokoj * 1.15;
+    const oddech = 5 * Math.sin(this.fazaSpoczynku) * Math.sin(Math.PI * postep);
+    const poz = clamp(postep * (N - 1) + oddech, 0, N - 1);
+    if (poz !== this.poz) this.wstecz = poz < this.poz;
+    this.poz = poz;
   }
 
   private rysuj(w = this.e.ramka.clientWidth) {
@@ -470,7 +313,7 @@ export class Tablica {
       /* sąsiednie klatki przenikają się: film ma ok. 30 klatek na sekundę, ekran 60 i więcej */
       fr = j > i ? ss(0.15, 0.85, (Math.min(WIDAC, poz) - i) / this.krok) : 0,
       /* na ostrej tablicy i w drodze powrotnej zapas leży za głowicą */
-      wstecz = poz >= WIDAC || this.v < 0;
+      wstecz = poz >= WIDAC || this.wstecz;
     const klucz = `${poz.toFixed(3)} ${w} ${wstecz} ${m ? `${m.jest(i)}${m.jest(j)}` : ""}`;
     if (klucz === this.klucz) return;
     this.klucz = klucz;
@@ -512,8 +355,12 @@ export class Tablica {
 
   /** faza czytania wspólnej klatki: wszystkie pomiary naraz, zanim ktokolwiek coś zapisze */
   czytaj() {
-    const { ramka, blok } = this.e;
-    this.zm = { y: przewiniecie(), ih: okno().h, r: ramka.getBoundingClientRect(), b: blok.getBoundingClientRect(), w: ramka.clientWidth };
+    const { ramka } = this.e;
+    const r = ramka.getBoundingClientRect();
+    const h = okno().h;
+    // Od wejścia górnej krawędzi do wyjścia dolnej, bez dodatkowej wysokości sekcji.
+    const postep = clamp((h - r.top) / Math.max(1, h + r.height));
+    this.zm = { postep, w: ramka.clientWidth };
   }
 
   /** klatka pętli (tylko gdy blok jest na ekranie); same zapisy, pomiary są z czytaj() */
@@ -529,7 +376,7 @@ export class Tablica {
     const przerwa = Math.max(0, (n - this.t0) / 1000),
       dt = przerwa > 0.25 ? 1 / 60 : Math.min(przerwa, 0.1);
     this.t0 = n;
-    this.graj(dt, this.tempo(dt, przerwa));
+    this.graj(dt);
     this.zmiana(Math.min(dt, 0.05));
     this.rysuj(w);
     this.zm = null;

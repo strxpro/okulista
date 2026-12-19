@@ -21,7 +21,7 @@ export type KontekstNarzedziStrony = {
   nawiguj(url: string): void;
 };
 
-export const SEKCJE_STRONY = ["start", "nowosci", "litery", "oprawki", "wizyta", "soczewki", "salony", "kontakt"] as const;
+export const SEKCJE_STRONY = ["start", "nowosci", "oprawki", "wizyta", "soczewki", "salony", "litery", "kontakt"] as const;
 
 type WolneDni = { dni: { data: string; otwarte: boolean; powod?: string; godziny: { g: string; wolne: boolean }[] }[]; dzis: string; granica: string };
 

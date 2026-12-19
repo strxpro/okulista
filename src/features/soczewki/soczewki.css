@@ -1303,3 +1303,18 @@
   #socz[data-widok="wybor"] .so-seg button { font-size: calc(13px * (1 + (var(--tekst) - 1) * .5)); padding-inline: 3px; }
 }
 .so-foto { mix-blend-mode: multiply; }
+
+#socz .so-wroc {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px 0 6px;
+  border-radius: 24px;
+  font-size: calc(15px * var(--tekst));
+  font-weight: 600;
+  color: var(--color-tusz);
+}
+.so-wroc svg { transform: rotate(180deg); width: 20px; height: 20px; }
+.so-wroc:is(:hover, :focus-visible) { background: rgb(255 255 255 / .75); }

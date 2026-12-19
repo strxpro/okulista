@@ -14,11 +14,11 @@ export default function StronaGlowna() {
     <main id="tresc">
       <Wejscie />
       <Nowosci />
-      <Litery />
       <Oprawki />
       <Wizyta />
       <Soczewki />
       <Salony />
+      <Litery />
       <Kontakt />
       <Newsletter />
     </main>

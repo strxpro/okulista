@@ -9,8 +9,7 @@ import { gladko } from "./sq";
 import { Tablica } from "./tablica";
 
 /*
- * SEKCJA LITERY: tablica okulistyczna z klatek Blendera i hasło w szklanej bańce pod nią, krótko przypięte.
- * Wejście na sekcję włącza film (gra sam, ok. 3 s), wyjście go cofa; szybkość przewijania tylko trochę zmienia tempo.
+ * Sekcja przewija się swobodnie. Ruch ramki względem ekranu wyznacza klatkę filmu.
  * Pięć haseł zmienia się samo co 4 s; kursor albo fokus na bańce zatrzymuje zmianę.
  * Przy ograniczonym ruchu: bez przypięcia, ostra tablica i hasła jako spokojna lista.
  */
@@ -54,8 +53,6 @@ export function ScenaLiter() {
     };
   }, []);
 
-  /* -2px: skok "Zobacz oprawki" (i "Oprawki" z menu) kładzie koniec bloku na górze ekranu z ułamkiem piksela pustego
-     dołu w widoku (telefon: 0,375 px); przy "0px" niewidoczna tablica rysowała wtedy dalej co klatkę i zabierała czas siatce */
   useWidoczny(blok, { czytaj: () => scena.current?.czytaj(), pisz: (n) => scena.current?.klatka(n) }, "-2px 0px");
 
   return (
