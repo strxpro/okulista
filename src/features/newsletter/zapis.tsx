@@ -23,7 +23,7 @@ import { TEMATY, type Temat } from "./tematy";
  */
 type Widok = "przycisk" | "formularz" | "gotowe";
 type Bledy = { tematy?: string; email?: string; zgoda?: string; ogolny?: string };
-const CZAS = 820;
+const CZAS = 560;
 
 export function Zapis() {
   const s = useSlowa(slowaNewslettera);
@@ -35,7 +35,7 @@ export function Zapis() {
   const [zgoda, setZgoda] = useState(false);
   const [bledy, setBledy] = useState<Bledy>({});
   const [trwa, setTrwa] = useState(false);
-  const [maly, setMaly] = useState({ w: 220, h: 62 });
+  const przycisk = useRef<HTMLButtonElement>(null);
   const morf = useRef<HTMLDivElement>(null);
   const karta = useRef<HTMLDivElement>(null);
   const zajete = useRef(false);
@@ -46,11 +46,15 @@ export function Zapis() {
     dzieci().forEach((el, i) =>
       el.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 640, delay: od + i * 55, easing: EXPO, fill: "backwards" }),
     );
-  /** od przycisku (lewy górny róg karty) do całej karty */
-  const kadr = (K: HTMLElement, m: { w: number; h: number }) => [
-    `inset(0px ${Math.max(0, K.offsetWidth - m.w)}px ${Math.max(0, K.offsetHeight - m.h)}px 0px round 31px)`,
-    "inset(0px 0px 0px 0px round 44px)",
-  ];
+  // Pozycję przycisku mierzymy również po zmianie rozmiaru tekstu i obrocie telefonu.
+  const kadr = (K: HTMLElement) => {
+    const b = przycisk.current!.getBoundingClientRect();
+    const r = K.getBoundingClientRect();
+    return [
+      `inset(${b.top-r.top}px ${r.right-b.right}px ${r.bottom-b.bottom}px ${b.left-r.left}px round 31px)`,
+      "inset(0px 0px 0px 0px round 44px)",
+    ];
+  };
 
   /** karta ma się zmieścić pod menu, jeśli się da */
   const pokaz = (K: HTMLElement) => {
@@ -64,50 +68,36 @@ export function Zapis() {
   };
 
   function otworz() {
-    const b = morf.current?.querySelector<HTMLElement>(".btn");
-    if (!b || zajete.current) return;
-    const m = { w: b.offsetWidth, h: b.offsetHeight };
-    flushSync(() => {
-      setMaly(m);
-      setWidok("formularz");
-    });
-    const M = morf.current,
-      K = karta.current;
-    if (!M || !K) return;
-    pokaz(K);
+    const K = karta.current;
+    if (!K || !przycisk.current || zajete.current) return;
+    flushSync(() => setWidok("formularz"));
     if (!czyMniejRuchu()) {
-      const o = { duration: CZAS, easing: RAMPA_CSS };
-      K.animate({ clipPath: kadr(K, m) }, o);
-      M.animate([{ height: `${m.h}px` }, { height: `${K.offsetHeight}px` }], o);
-      K.querySelector(".nl-noc")?.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0, offset: 0.78 }, { opacity: 0 }], { duration: CZAS });
-      K.querySelector(".nl-noc span")?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: EXPO, fill: "forwards" });
-      K.querySelector(".g-shadow")?.animate([{ opacity: 0 }, { opacity: 0.15 }], { duration: 600, delay: CZAS, easing: EXPO, fill: "backwards" });
-      fala(430);
+      K.animate({ clipPath: kadr(K) }, { duration: CZAS, easing: RAMPA_CSS });
+      K.querySelector(".nl-noc")?.animate([{ opacity: 1 }, { opacity: 0, offset: 0.8 }, { opacity: 0 }], { duration: CZAS });
+      fala(170);
     }
+    pokaz(K);
     K.querySelector<HTMLElement>(".nl-temat")?.focus({ preventScroll: true });
   }
 
   async function zwin() {
-    const M = morf.current,
-      K = karta.current;
-    if (!M || !K || zajete.current) return;
+    const K = karta.current;
+    if (!K || !przycisk.current || zajete.current || trwa) return;
     if (!czyMniejRuchu()) {
       zajete.current = true;
-      const o = { duration: 620, easing: RAMPA_CSS, fill: "forwards" as const };
-      dzieci().forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, fill: "forwards" }));
-      K.querySelector(".nl-noc")?.animate([{ opacity: 0 }, { opacity: 1, offset: 0.7 }, { opacity: 1 }], { duration: 620, fill: "forwards" });
-      K.querySelector(".nl-noc span")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 360, easing: EXPO, fill: "both" });
-      M.animate([{ height: `${K.offsetHeight}px` }, { height: `${maly.h}px` }], o);
-      await K.animate({ clipPath: kadr(K, maly).reverse() }, o).finished.catch(() => {});
+      morf.current?.setAttribute("data-zamyka", "");
+      K.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      K.querySelector(".nl-noc")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 390, fill: "forwards" });
+      await K.animate({ clipPath: kadr(K).reverse() }, { duration: 390, easing: RAMPA_CSS }).finished.catch(() => {});
+      K.getAnimations({ subtree: true }).forEach((a) => a.cancel());
       zajete.current = false;
     }
     flushSync(() => {
       setBledy({});
       setWidok("przycisk");
     });
-    const N = morf.current;
-    N?.getAnimations().forEach((a) => a.cancel());
-    N?.querySelector<HTMLElement>(".btn")?.focus({ preventScroll: true });
+    morf.current?.removeAttribute("data-zamyka");
+    przycisk.current?.focus({ preventScroll: true });
   }
 
   /** formularz <-> potwierdzenie: treść gaśnie, karta zmienia wysokość, nowa treść wchodzi */
@@ -133,7 +123,7 @@ export function Zapis() {
 
   async function wyslij(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (trwa || zajete.current) return;
+    if (trwa || zajete.current || widok !== "formularz") return;
     const f = e.currentTarget;
     const b: Bledy = {};
     if (!tematy.length) b.tematy = s.blad.tematy;
@@ -161,20 +151,32 @@ export function Zapis() {
     await wymien("gotowe", ".nl-ok-t");
   }
 
-  if (widok === "przycisk")
-    return (
-      <div key="przycisk" ref={morf} className="nl-morf">
-        <Przycisk wariant="ciemny" ikona={<Ikona nazwa="plus" />} aria-expanded={false} onClick={otworz}>
-          {s.przycisk}
-        </Przycisk>
-      </div>
-    );
-
+  const otwarty = widok !== "przycisk";
   return (
-    <div key="karta" ref={morf} className="nl-morf">
-      <div ref={karta} className="glass solid nl-karta">
+    <div ref={morf} className="nl-morf" data-otwarty={otwarty}>
+      <div className="glass solid nl-karta nl-wstep" inert={otwarty}>
         <WarstwySzkla />
-        {widok === "formularz" ? (
+        <div className="nl-etykieta">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="4" />
+            <path d="m3 7 7 5a3.5 3.5 0 0 0 4 0l7-5" />
+          </svg>
+          Newsletter
+        </div>
+        <div className="nl-opis">
+          <h3 data-odslona="brak">{s.naglowek}</h3>
+          <p className="cicho nl-lead">{s.lead}</p>
+        </div>
+        <div className="nl-start">
+          <Przycisk ref={przycisk} wariant="ciemny" ikona={<Ikona nazwa="plus" />} aria-controls={id} aria-expanded={otwarty} onClick={otworz}>
+            {s.przycisk}
+          </Przycisk>
+          <p className="maly cicho">{s.rezygnacja}</p>
+        </div>
+      </div>
+      <div ref={karta} id={id} className="glass solid nl-karta nl-formularz" inert={!otwarty}>
+        <WarstwySzkla />
+        {widok !== "gotowe" ? (
           <form onSubmit={wyslij} noValidate>
             <fieldset aria-describedby={`${id}-t`}>
               <legend className="nl-fala">{s.pytanie}</legend>
@@ -285,12 +287,7 @@ export function Zapis() {
             </button>
           </div>
         )}
-        <i className="nl-noc" aria-hidden="true">
-          <span style={{ width: maly.w, height: maly.h }}>
-            {s.przycisk}
-            <Ikona nazwa="plus" />
-          </span>
-        </i>
+        <i className="nl-noc" aria-hidden="true" />
       </div>
     </div>
   );

@@ -58,12 +58,12 @@ html[data-tekst="duzy"] .pw-aa > [data-v="A"] {
     0 6px 16px rgb(22 21 20 / 0.16),
     0 1px 3px rgb(22 21 20 / 0.18);
   pointer-events: none;
-  transition: translate 0.5s var(--ease-expo);
+  transition: translate 0.34s var(--ease-expo);
 }
 html[data-tekst="duzy"] .pw-aa-z {
   translate: 100% 0;
 }
-/* telefon: wybór (data-aa-cel) wyprzedza przeliczenie układu o dwie klatki, więc znacznik i litery idą za wyborem */
+/* Znacznik reaguje już przed przeliczeniem strony. */
 html[data-aa-cel="duzy"] .pw-aa-z {
   translate: 100% 0;
 }
@@ -78,15 +78,6 @@ html[data-aa-cel="duzy"] .pw-aa > [data-v="a"],
 html[data-aa-cel="zwykly"] .pw-aa > [data-v="A"] {
   color: var(--color-cicho);
 }
-html[data-aa] .pw-aa-z,
-html[data-aa-cel] .pw-aa-z {
-  animation: pw-aa-ciag 0.5s var(--ease-expo);
-}
-@keyframes pw-aa-ciag {
-  30% {
-    scale: 1.3 0.9;
-  }
-}
 /* kreska między aA a językami */
 .pw-kreska {
   align-self: center;
@@ -96,88 +87,8 @@ html[data-aa-cel] .pw-aa-z {
   background: var(--color-linia);
 }
 
-/* ---------- przejście przy zmianie wielkości tekstu ----------
-   Nazwy tylko na czas przejścia (html[data-aa]): stałe warstwy przechodzą w miejscu, reszta strony to jeden obraz,
-   który rośnie albo maleje od wiersza, który się czyta (--aa-y). Sam przełącznik zostaje żywy, bez przenikania:
-   jego znacznik jedzie po swojemu (ukryte warstwy, np. drugi przełącznik w zwiniętej liście, nie biorą udziału). */
-html[data-aa] .pw-menu {
-  view-transition-name: pw-aa-menu;
-}
-html[data-aa] .pw-jezyk {
-  view-transition-name: pw-aa-ust;
-}
-html[data-aa] .pw-aa {
-  view-transition-name: pw-aa-przel;
-}
-html[data-aa] .pw-dol {
-  view-transition-name: pw-aa-dol;
-}
-html[data-aa] .cz-kropla {
-  view-transition-name: pw-aa-czat;
-}
-html[data-aa]::view-transition-group(*) {
-  animation-duration: 0.48s;
-  animation-timing-function: var(--ease-expo);
-}
-html[data-aa]::view-transition-old(root),
-html[data-aa]::view-transition-new(root) {
-  animation-duration: 0.48s;
-  animation-timing-function: var(--ease-expo);
-  transform-origin: 50% var(--aa-y, 38vh);
-}
-/* stary obraz gaśnie szybciej niż wchodzi nowy: krócej widać oba naraz */
-html[data-aa]::view-transition-old(root) {
-  animation-duration: 0.3s;
-}
-html[data-aa="duzy"]::view-transition-old(root) {
-  animation-name: pw-aa-stare-w;
-}
-html[data-aa="duzy"]::view-transition-new(root) {
-  animation-name: pw-aa-nowe-w;
-}
-html[data-aa="zwykly"]::view-transition-old(root) {
-  animation-name: pw-aa-stare-z;
-}
-html[data-aa="zwykly"]::view-transition-new(root) {
-  animation-name: pw-aa-nowe-z;
-}
-html[data-aa]::view-transition-old(pw-aa-przel) {
-  display: none;
-}
-html[data-aa]::view-transition-new(pw-aa-przel),
-html[data-aa]::view-transition-group(pw-aa-przel) {
-  animation: none;
-}
-@keyframes pw-aa-stare-w {
-  to {
-    opacity: 0;
-    transform: scale(1.035);
-  }
-}
-@keyframes pw-aa-nowe-w {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-}
-@keyframes pw-aa-stare-z {
-  to {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-}
-@keyframes pw-aa-nowe-z {
-  from {
-    opacity: 0;
-    transform: scale(1.035);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .pw-aa-z {
     transition: none;
-  }
-  html[data-aa] .pw-aa-z,
-  html[data-aa-cel] .pw-aa-z {
-    animation: none;
   }
 }

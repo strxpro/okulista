@@ -6,9 +6,11 @@ import { slownik } from "./slownik";
  */
 export const slowaNewslettera = slownik({
   pl: {
-    tytul: "Bądź na bieżąco",
-    lead: "Nowe oprawki, oferty i sprawy naszych salonów. Wybierasz tylko to, o czym chcesz wiedzieć.",
-    przycisk: "Wybierz tematy",
+    tytul: "Chcesz być na bieżąco?",
+    naglowek: "Ty wybierasz tematy",
+    lead: "Na e-mail dostaniesz wiadomości o nowych oprawkach, ofertach i wydarzeniach w salonach. Możesz też wybrać przypomnienie o badaniu wzroku.",
+    rezygnacja: "W każdej chwili możesz się wypisać.",
+    przycisk: "Bądź na bieżąco",
     alt: "Uśmiechnięta kobieta w czarnych okularach, z dłońmi splecionymi pod brodą",
     /** etykieta przycisku zdjęcia: czynność i opis zdjęcia, żeby czytnik ekranu przeczytał, co na nim jest */
     powieksz: (alt: string) => `Powiększ zdjęcie: ${alt}`,
@@ -64,9 +66,11 @@ export const slowaNewslettera = slownik({
     },
   },
   en: {
-    tytul: "Stay in the loop",
-    lead: "New frames, offers and news from our shops. You choose only what you want to hear about.",
-    przycisk: "Choose topics",
+    tytul: "Want to stay in the loop?",
+    naglowek: "You choose the topics",
+    lead: "Get emails about new frames, offers and events in our shops. You can also choose a reminder for your next eye exam.",
+    rezygnacja: "Unsubscribe at any time.",
+    przycisk: "Stay in the loop",
     alt: "A smiling woman in black glasses, her hands folded under her chin",
     powieksz: (alt: string) => `Enlarge photo: ${alt}`,
     zamknijZdjecie: "Close photo",
@@ -121,9 +125,11 @@ export const slowaNewslettera = slownik({
     },
   },
   it: {
-    tytul: "Le novità, per te",
-    lead: "Nuove montature, offerte e notizie dai nostri negozi. Scegli solo ciò che vuoi sapere.",
-    przycisk: "Scegli i temi",
+    tytul: "Vuoi restare al passo?",
+    naglowek: "Scegli tu gli argomenti",
+    lead: "Ricevi via email le novità sulle montature, le offerte e gli eventi in negozio. Puoi anche scegliere un promemoria per il controllo della vista.",
+    rezygnacja: "Puoi annullare l’iscrizione quando vuoi.",
+    przycisk: "Tienimi al corrente",
     alt: "Una donna sorridente con occhiali neri, le mani intrecciate sotto il mento",
     powieksz: (alt: string) => `Ingrandisci la foto: ${alt}`,
     zamknijZdjecie: "Chiudi la foto",

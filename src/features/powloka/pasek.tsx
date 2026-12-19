@@ -128,7 +128,7 @@ export function Pasek() {
       if (e.pointerType === "mouse" && !drag && e.clientX > innerWidth - 36) przewin();
     };
     const wejdz = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
+      if (e.pointerType === "touch" || drag?.puszczony) return;
       nad = true;
       zNazwa();
       pokaz();
@@ -200,7 +200,8 @@ export function Pasek() {
       if (!drag || drag.puszczony) return;
       drag.puszczony = true;
       p.classList.remove("ciagnie", "palec");
-      if (!nad) p.classList.remove("nazwa");
+      nad = false;
+      p.classList.remove("nazwa");
       pokaz();
     };
 
@@ -245,6 +246,11 @@ export function Pasek() {
     addEventListener("pointermove", ruchMyszy, { passive: true, ...o });
     addEventListener("touchstart", przejmij, { passive: true, capture: true, ...o });
     addEventListener("wheel", przejmij, { passive: true, capture: true, ...o });
+    addEventListener("blur", () => {
+      pusc();
+      nad = false;
+      p.classList.remove("on", "nazwa");
+    }, o);
     u.addEventListener("pointerenter", wejdz, o);
     u.addEventListener("pointerleave", wyjdz, o);
     u.addEventListener("pointerdown", lap, o);

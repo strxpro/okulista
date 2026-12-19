@@ -6,14 +6,11 @@ import { KLUCZ_TEKSTU } from "./tekst";
  * Zmiana wielkości tekstu bez przeładowania. Atrybut na <html> przestawia --tekst, a przeglądarka raz przelicza układ.
  * Miejsce czytania zostaje: przed zmianą bierzemy element treści, który stoi w strefie czytania (38% wysokości ekranu,
  * potem obok), a po zmianie przewijamy o tyle, o ile odjechał, więc ten sam wiersz zostaje w tym samym miejscu ekranu.
- * Ruch na komputerze: jedno przejście widoku (View Transitions), czyli dwa zdjęcia ekranu na karcie graficznej. Stary
- * obraz rośnie i gaśnie, nowy dorasta do pełnej wielkości od punktu czytania; pigułki menu, dolny pasek i kropla czatu
- * przechodzą osobno, w miejscu (tekst.css nadaje im nazwy tylko na czas przejścia). Żadna klatka nie liczy układu od nowa.
- * Telefon: bez przejścia widoku (patrz niżej). Mniej ruchu albo karta w tle: zmiana od razu, z tym samym pilnowaniem miejsca.
+ * Animujemy tylko tekst w polu widzenia. Duże zdjęcia i płótna pozostają na miejscu.
  */
 const sluchacze = new Set<() => void>();
 const powiadom = () => sluchacze.forEach((f) => f());
-let przejscie = 0;
+const animacje = new Set<Animation>();
 
 export const czyDuzyTekst = () => document.documentElement.getAttribute("data-tekst") === "duzy";
 
@@ -77,20 +74,52 @@ function kotwica(): Kotwica | null {
 
 /** wybór, który czeka na klatkę (telefon): kolejne stuknięcie liczy się od niego, nie od stanu na <html> */
 let cel: boolean | null = null;
-let zegarCelu = 0;
+let klatka = 0;
 export const celTekstu = () => cel ?? czyDuzyTekst();
 
-function zmien(duzy: boolean) {
-  const H = document.documentElement;
+function widocznyTekst() {
+  const pola: { el: HTMLElement; rozmiar: number; top: number }[] = [];
+  for (const blok of document.querySelectorAll<HTMLElement>("main > section, footer, .cz-okno[data-widac], .pw-menu, .pw-dol")) {
+    const r = blok.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight || !r.height) continue;
+    for (const el of blok.querySelectorAll<HTMLElement>("h1,h2,h3,h4,p,legend,label,button:not(.pw-aa),a,small,li")) {
+      if (el.closest("[inert], [hidden], .kn-sc2-hasla, .nl-foto-m, .op-oprawka") || el.parentElement?.closest("button,a,p,label,li")) continue;
+      const rect = el.getBoundingClientRect();
+      if (!rect.height || rect.bottom < 0 || rect.top > innerHeight || rect.height > 260) continue;
+      pola.push({ el, rozmiar: parseFloat(getComputedStyle(el).fontSize), top: rect.top });
+      if (pola.length >= 42) return pola;
+    }
+  }
+  return pola;
+}
+
+function zmien(duzy: boolean, ruch = false) {
+  animacje.forEach((a) => a.cancel());
+  animacje.clear();
+  const pola = ruch ? widocznyTekst() : [];
   /* na samej górze strona zostaje na górze; niżej wiersz pod wzrokiem zostaje na swoim miejscu */
   const k = scrollY > 2 ? kotwica() : null;
-  if (k && H.hasAttribute("data-aa")) H.style.setProperty("--aa-y", `${Math.round(k.top)}px`);
+
   nadaj(duzy);
   if (k?.el.isConnected) {
     const d = k.el.getBoundingClientRect().top - k.top;
     if (Math.abs(d) >= 1) przewinDo(scrollY + d, { natychmiast: true });
   }
   powiadom();
+  // Zmiana układu jest jednorazowa. Rozmiar i pozycja między stanami zmieniają się na warstwie tekstu.
+  const pomiary = pola.map(({ el, rozmiar, top }) => ({
+    el, skala: rozmiar / parseFloat(getComputedStyle(el).fontSize),
+    dy: Math.max(-40, Math.min(40, top - el.getBoundingClientRect().top)),
+  }));
+  for (const { el, skala, dy } of pomiary) {
+    if (skala === 1 && Math.abs(dy) < 1) continue;
+    const a = el.animate([
+      { scale: String(skala), translate: `0 ${dy}px`, transformOrigin: el.matches("button,a") ? "center" : "left top" },
+      { scale: "1", translate: "0 0", transformOrigin: el.matches("button,a") ? "center" : "left top" },
+    ], { duration: 340, easing: "cubic-bezier(.22,.75,.22,1)" });
+    animacje.add(a);
+    a.onfinish = () => animacje.delete(a);
+  }
 }
 
 export function ustawTekst(duzy: boolean, o: { cicho?: boolean; bezZapisu?: boolean } = {}) {
@@ -102,41 +131,20 @@ export function ustawTekst(duzy: boolean, o: { cicho?: boolean; bezZapisu?: bool
     }
   if (celTekstu() === duzy) return;
   const H = document.documentElement;
+  cancelAnimationFrame(klatka);
   if (o.cicho || czyMniejRuchu() || document.hidden) {
     cel = null;
     H.removeAttribute("data-aa-cel");
     zmien(duzy);
     return;
   }
-  /* Telefon (albo przeglądarka bez przejść): znacznik rusza w najbliższej klatce, na karcie graficznej, a przeliczenie
-     układu idzie dwie klatki później. Znacznik jedzie dalej, choć procesor liczy, a tekst zmienia się jednym krokiem.
-     Przejście widoku na telefonie kazałoby czekać na dwa zdjęcia ekranu, zanim cokolwiek drgnie. */
-  if (matchMedia("(pointer: coarse)").matches || typeof document.startViewTransition !== "function") {
-    H.setAttribute("data-aa-cel", duzy ? "duzy" : "zwykly");
-    clearTimeout(zegarCelu);
-    zegarCelu = window.setTimeout(() => H.removeAttribute("data-aa-cel"), 560);
-    const czeka = cel !== null;
-    cel = duzy;
-    if (!czeka)
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          const na = cel;
-          cel = null;
-          if (na !== null && na !== czyDuzyTekst()) zmien(na);
-        }),
-      );
-    return;
-  }
-  H.setAttribute("data-aa", duzy ? "duzy" : "zwykly");
-  const t = document.startViewTransition(() => zmien(duzy));
-  /* przejście pominięte (np. inne przejście w toku): zmiana i tak zaszła w zmien(), bez błędu w konsoli */
-  t.ready.catch(() => {});
-  const nr = ++przejscie;
-  const sprzatnij = () => {
-    /* szybkie drugie kliknięcie pomija pierwsze przejście: sprząta dopiero ostatnie */
-    if (nr !== przejscie) return;
-    H.removeAttribute("data-aa");
-    H.style.removeProperty("--aa-y");
-  };
-  t.finished.then(sprzatnij, sprzatnij);
+  cel = duzy;
+  H.setAttribute("data-aa-cel", duzy ? "duzy" : "zwykly");
+  klatka = requestAnimationFrame(() => {
+    klatka = requestAnimationFrame(() => {
+      cel = null;
+      if (duzy !== czyDuzyTekst()) zmien(duzy, true);
+      H.removeAttribute("data-aa-cel");
+    });
+  });
 }

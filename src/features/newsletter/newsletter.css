@@ -1,13 +1,14 @@
 /* Newsletter "Bądź na bieżąco" (przedrostek nl-): sekcja przed stopką i strona wypisania. */
 .nl-uklad {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: clamp(48px, 5.6vw, 84px);
-  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 46px);
+  align-items: stretch;
 }
-/* kolumna rośnie tylko w dół: gdy karta się rozwija, zdjęcie i nagłówek stoją w miejscu */
-.nl-kol {
-  padding-top: clamp(0px, 5vw, 92px);
+.nl-h { grid-column: 1 / -1; text-wrap: balance; }
+@media (min-width: 901px) {
+  .nl-foto-m { min-height: clamp(510px, 43vw, 620px); }
+  .nl-foto-m .nl-foto-b { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; --r: 44px; }
 }
 /* ---------- zdjęcie-tkanina (tkanina-ruch.ts) ----------
    .nl-foto-m: miejsce w siatce; .nl-foto-b: przycisk "Powiększ zdjęcie" (fokus rysuje się poza przyciętym zdjęciem);
@@ -87,16 +88,41 @@
 .nl-h {
   font-size: clamp(46px, 5.3vw, 88px);
   line-height: 0.98;
-  max-width: 7em;
-}
-.nl-lead {
-  margin-top: 28px;
-  max-width: 24em;
+  max-width: none;
 }
 .nl-morf {
-  position: relative;
-  margin-top: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
 }
+.nl-morf > .nl-karta { grid-area: 1 / 1; min-width: 0; }
+.nl-wstep {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: clamp(30px, 3vw, 48px);
+}
+.nl-etykieta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: calc(16px * var(--tekst));
+  font-weight: 600;
+}
+.nl-opis h3 {
+  font: 370 calc(clamp(32px, 3vw, 48px) * var(--tekst))/1.06 var(--font-szeryf);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.nl-lead { margin-top: 18px; font-size: calc(clamp(17px, 1.4vw, 21px) * var(--tekst)); line-height: 1.48; max-width: 36em; text-wrap: pretty; }
+.nl-start p { margin-top: 15px; }
+.nl-start { max-width: 100%; }
+.nl-start .btn { max-width: 100%; white-space: normal; }
+.nl-formularz { display: grid; z-index: 1; align-content: center; grid-template-columns: minmax(0, 1fr); }
+.nl-formularz[inert] { visibility: hidden; }
+.nl-morf:not([data-zamyka]) .nl-wstep[inert] { visibility: hidden; transition: visibility 0s .56s; }
+.nl-formularz .nl-noc { border-radius: var(--r); }
 
 /* ---------- karta formularza ---------- */
 .nl-karta {
@@ -339,17 +365,7 @@
   font-style: normal;
   background: #1a1918;
 }
-.nl-noc span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: #f4f3f0;
-  font-weight: 600;
-  font-size: calc(18px * var(--tekst));
-  letter-spacing: -0.005em;
-  white-space: nowrap;
-}
+
 
 /* ---------- potwierdzenie ---------- */
 .nl-ok {
@@ -512,18 +528,17 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 900px) {
   /* tekst leży tu na tynku, więc tynk jest spokojniejszy */
   .nl-sek > .mur {
     opacity: 0.4;
   }
   .nl-uklad {
     grid-template-columns: minmax(0, 1fr);
-    gap: 64px;
+    gap: 24px;
   }
-  .nl-kol {
-    padding-top: 0;
-  }
+  .nl-formularz[inert] { display: none; }
+  .nl-wstep { align-self: start; }
   .nl-foto-b {
     --r: 48px;
     aspect-ratio: 16 / 11;
@@ -532,13 +547,11 @@
     max-width: none;
     font-size: clamp(46px, 8.4vw, 76px);
   }
-  .nl-karta {
-    max-width: 620px;
-  }
+  .nl-formularz { align-content: start; }
 }
 @media (max-width: 560px) {
   .nl-uklad {
-    gap: 44px;
+    gap: 18px;
   }
   .nl-foto-b {
     --r: 38px;
@@ -550,10 +563,15 @@
   }
   /* przycisk kończy się przed kroplą asystenta, która stoi w prawym rogu */
   .nl-akcje {
-    flex-wrap: nowrap;
-    gap: 22px;
+    flex-wrap: wrap;
+    gap: 8px 18px;
   }
   .nl-akcje .btn {
-    min-width: 190px;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nl-morf:not([data-zamyka]) .nl-wstep[inert] { transition: none; }
 }

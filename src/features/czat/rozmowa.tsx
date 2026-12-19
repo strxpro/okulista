@@ -252,6 +252,7 @@ export function Rozmowa(p: Props) {
         ref={okno}
         id={`${id}-okno`}
         className="cz-okno"
+          data-lenis-prevent=""
         role="dialog"
         aria-modal={stan.arkusz ? true : undefined}
         aria-labelledby={`${id}-tytul`}
@@ -271,7 +272,7 @@ export function Rozmowa(p: Props) {
             <Ikona nazwa="x" />
           </button>
         </header>
-        <div ref={lista} className="cz-lista" role="log" aria-live="polite" aria-relevant="additions" aria-label={teksty.tytul} tabIndex={-1}>
+        <div ref={lista} className="cz-lista" data-lenis-prevent="" role="log" aria-live="polite" aria-relevant="additions" aria-label={teksty.tytul} tabIndex={-1}>
           <KontekstZal value={kz}>
             {stan.wpisy.map((w) => (
               <Wiadomosc key={w.id} w={w} teksty={teksty} />

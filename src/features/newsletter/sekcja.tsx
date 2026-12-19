@@ -15,14 +15,9 @@ export async function Newsletter() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/sciany/sciana-b-l.webp" alt="" aria-hidden="true" className="mur l" width={888} height={1350} loading="lazy" decoding="async" style={{ top: "2%" }} />
       <div className="wrap nl-uklad">
+        <h2 id="nl-t" className="podnaglowek nl-h">{s.tytul}</h2>
         <Foto alt={s.alt} />
-        <div className="nl-kol">
-          <h2 id="nl-t" className="podnaglowek nl-h">
-            {s.tytul}
-          </h2>
-          <p className="lead cicho nl-lead">{s.lead}</p>
-          <Zapis />
-        </div>
+        <Zapis />
       </div>
     </section>
   );
