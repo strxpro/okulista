@@ -1,0 +1,2037 @@
+/*
+ * Powłoka strony (funkcja powloka): menu, przełącznik języka, dolny pasek, lupa, mgła, krawędzie, pasek przewijania,
+ * kursor, odsłony tekstu, ściany, spokojny ruch w tle, stopka, strony prawne, 404.
+ * Przeniesione z rozpiski (style.css, ruch.css, kursor.css) z przedrostkiem pw-.
+ *
+ * Dolna grupa (przycisk kontaktu + miejsce lupy) ma data-dolny-pasek i stoi na środku; czat ma własne miejsce w prawym
+ * dolnym rogu (czat.css), na telefonie nad tą grupą. Zmienne powłoki:
+ *   --dol-w    szerokość dolnej grupy (px, liczy powłoka)
+ *   --dol-dol  odstęp dolnej grupy od dołu ekranu
+ */
+:root {
+  --dol-dol: max(18px, env(safe-area-inset-bottom));
+  --dol-w: 248px;
+}
+
+/* ================= górne menu ================= */
+.pw-menu {
+  position: fixed;
+  z-index: 40;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  transition:
+    translate 0.7s var(--ease-expo),
+    opacity 0.4s;
+}
+.pw-menu.schowane,
+.pw-jezyk.schowane {
+  translate: 0 -120px;
+  opacity: 0;
+}
+.pw-menu .tabs {
+  --r: 31px;
+  --frost: 7;
+  align-items: center;
+}
+.pw-menu .g-pane,
+.pw-jezyk .g-pane {
+  background: linear-gradient(155deg, rgb(250 249 247 / 0.9), rgb(238 237 233 / 0.82) 45%, rgb(250 249 247 / 0.88));
+}
+.pw-menu .open > .g-pane {
+  background: rgb(245 244 241 / 0.96);
+}
+/* dotyk: rozmycie zostaje tylko na szkle, pod którym jedzie treść (reszta: "lekka strona" w globals.css) */
+@media (pointer: coarse) {
+  .pw-menu .g-pane,
+  .pw-jezyk .g-pane,
+  .pw-gora > .g-pane,
+  .pw-lupa:not(.on) > .g-pane {
+    -webkit-backdrop-filter: blur(12px) saturate(1.35);
+    backdrop-filter: blur(12px) saturate(1.35);
+  }
+}
+/* większy tekst (--tekst 1,18): litery rosną, odstępy maleją, więc pigułka menu zostaje prawie tej samej szerokości */
+.pw-menu .tabs a {
+  padding: 0 calc(17px - (var(--tekst) - 1) * 28px);
+}
+.pw-menu .tabs a.pw-logo {
+  padding: 0 14px 0 16px;
+  color: var(--color-tusz);
+}
+.pw-logo svg {
+  width: 40px;
+  height: 25px;
+  overflow: visible;
+}
+.pw-menu .gdzie {
+  display: none;
+}
+.pw-menu .pw-jezyk-m {
+  display: none;
+}
+
+/* przełącznik języka: osobne szklane zakładki w prawym górnym rogu */
+.pw-jezyk {
+  position: fixed;
+  z-index: 40;
+  top: 18px;
+  right: var(--margines);
+  transition:
+    translate 0.7s var(--ease-expo),
+    opacity 0.4s;
+}
+.pw-jezyk .tabs {
+  --r: 31px;
+  --frost: 7;
+}
+/* kody języków nie rosną z większym tekstem: pigułka z aA i językami ma stałą szerokość (233 px) */
+.pw-jezyk .tabs a {
+  padding: 0 11px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  min-width: 44px;
+}
+
+/* menu na środku, dopóki jest miejsce obok pigułki aA i języków (menu PL ma 714 px, także większym tekstem);
+   potem przy lewym marginesie */
+@media (max-width: 1355px) {
+  .pw-menu {
+    left: var(--margines);
+    transform: none;
+  }
+}
+/* wąski ekran: przycisk z nazwą bieżącej sekcji, lista rozwija się w dół */
+@media (max-width: 1080px) {
+  .pw-menu .tabs {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    /* mieści najdłuższą nazwę sekcji (także większym tekstem), więc menu nie zmienia szerokości przy przewijaniu */
+    min-width: calc(222px + (var(--tekst) - 1) * 110px);
+  }
+  .pw-menu .gdzie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 50px;
+    padding: 0 16px 0 8px;
+    font-weight: 600;
+    color: var(--color-tusz);
+    width: 100%;
+    text-align: left;
+    border-radius: 25px;
+  }
+  .pw-menu .gdzie .ikona {
+    transition: transform 0.4s var(--ease-expo);
+  }
+  .pw-menu .open .gdzie .ikona {
+    transform: rotate(180deg);
+  }
+  .pw-menu .tabs a.pw-link {
+    display: none;
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    padding: 0 20px;
+  }
+  .pw-menu .tabs.open a.pw-link {
+    display: flex;
+  }
+  .pw-menu .tabs a.pw-link[aria-current="true"] {
+    background: rgb(255 255 255 / 0.7);
+    box-shadow: 0 1px 3px rgb(22 21 20 / 0.12);
+  }
+  .pw-menu .blob {
+    display: none;
+  }
+}
+@media (max-width: 1080px) and (max-height: 600px) {
+  .pw-menu .tabs.open {
+    grid-template-columns: repeat(4, auto);
+  }
+  .pw-menu .tabs.open .gdzie {
+    grid-column: 2 / -1;
+  }
+  .pw-menu .tabs.open a.pw-link {
+    grid-column: auto;
+  }
+}
+/* telefon: przełącznik języka wchodzi do rozwijanej listy */
+@media (max-width: 560px) {
+  .pw-jezyk .tabs > :is(a, .pw-kreska, .blob) {
+    display: none;
+  }
+  .pw-jezyk .pw-aa {
+    min-height: 48px;
+  }
+  .pw-menu .tabs:not(.open) {
+    max-width: calc(100vw - 2 * var(--margines) - 100px);
+  }
+  .pw-menu .gdzie span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .pw-menu .tabs {
+    min-width: 0;
+  }
+  .pw-menu .tabs.open .pw-jezyk-m {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 4px;
+    padding: 8px 6px 4px;
+    margin-top: 4px;
+    border-top: 1px solid var(--color-linia);
+  }
+  .pw-menu .pw-jezyk-m a {
+    flex: 1;
+    min-height: 46px;
+    padding: 0;
+    font-weight: 600;
+  }
+  .pw-menu .pw-jezyk-m a[aria-current="true"] {
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(22 21 20 / 0.16);
+  }
+}
+
+/* ================= dolny pasek i lupa ================= */
+.pw-dol {
+  position: fixed;
+  z-index: 45;
+  left: 50%;
+  bottom: var(--dol-dol);
+  translate: -50% 0;
+  display: flex;
+  gap: 12px;
+  transition:
+    translate 0.7s var(--ease-expo),
+    opacity 0.4s,
+    left 0.6s var(--ease-expo);
+}
+/* telefon: kontakt, lupa i kropla czatu stoją w jednym rzędzie na środku (kropla 62 px i odstęp 12 px).
+   [data-czat] (czat włączony, z serwera) trzyma to miejsce od pierwszej klatki: kropla stoi w HTML dalej niż pasek, a pierwszy
+   obraz albo skrypt wejścia mógł policzyć pasek bez niej (przesunięcie układu). Po starcie decyduje sama kropla (lupa.tsx). */
+@media (min-width: 318px) and (max-width: 560px) {
+  :root:has(.cz-strona .cz-kropla) .pw-dol,
+  .pw-dol[data-czat] {
+    left: calc(50% - 37px);
+  }
+}
+.pw-dol.schowane {
+  translate: -50% 120px;
+  opacity: 0;
+}
+/* przycisk formularza przejeżdża pod paskiem (lib/odslon.ts): pasek ustępuje mu na chwilę */
+:root[data-odslon] .pw-dol:not(:focus-within) {
+  translate: -50% 120px;
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-odslon] .pw-lupa:not(.on, .zamyka, :focus-within) {
+  translate: 0 120px;
+  opacity: 0;
+  pointer-events: none;
+}
+/* powrót na górę: kółko z lewej strony paska, wyrasta od niego na samym dole strony (na-gore.tsx) */
+.pw-gora {
+  position: fixed !important;
+  z-index: 44;
+  left: max(10px, 50% - var(--dol-w) / 2 - 74px);
+  bottom: var(--dol-dol);
+  width: 62px;
+  height: 62px;
+  --r: 31px;
+  --frost: 5;
+  border-radius: 31px;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  translate: 56px 0;
+  scale: 0.35;
+  transition:
+    translate 0.55s cubic-bezier(0.6, 0, 0.3, 1),
+    scale 0.55s cubic-bezier(0.6, 0, 0.3, 1),
+    opacity 0.25s linear 0.2s;
+}
+.pw-gora.on {
+  opacity: 1;
+  translate: none;
+  scale: 1;
+  transition:
+    translate 0.85s var(--ease-expo),
+    scale 0.95s cubic-bezier(0.3, 1.35, 0.5, 1),
+    opacity 0.25s linear;
+}
+.pw-gora > .g-pane {
+  background: linear-gradient(155deg, rgb(250 249 247 / 0.9), rgb(238 237 233 / 0.78) 45%, rgb(250 249 247 / 0.86));
+}
+.pw-gora span {
+  display: block;
+  width: 28px;
+  height: 30px;
+  overflow: hidden;
+}
+.pw-gora span svg {
+  display: block;
+  width: 28px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pw-gora.on span svg {
+    animation: pw-gora 3.2s infinite 0.9s;
+  }
+}
+/* strzałka odpływa w górę, a druga dopływa od dołu i chwilę stoi */
+@keyframes pw-gora {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
+  }
+  18% {
+    transform: translateY(-115%);
+    animation-timing-function: step-end;
+  }
+  18.1% {
+    transform: translateY(115%);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  50%,
+  100% {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pw-gora,
+  .pw-gora.on {
+    translate: none;
+    scale: 1;
+    transition: opacity 0.25s linear;
+  }
+}
+/* telefon: obok paska nie ma już miejsca, kółko staje nad nim */
+@media (max-width: 560px) {
+  .pw-gora {
+    left: 16px;
+    bottom: calc(var(--dol-dol) + 76px);
+    translate: 0 56px;
+  }
+}
+.pw-miejsce {
+  width: 62px;
+  height: 62px;
+  flex: none;
+  anchor-name: --pw-miejsce;
+}
+@media (max-width: 520px) {
+  .pw-dol .btn {
+    padding: 0 24px;
+    font-size: calc(17px * var(--tekst));
+  }
+}
+
+.pw-lupa {
+  position: fixed;
+  z-index: 60;
+  --r: 31px;
+  --frost: 5;
+  overflow: visible;
+  /* zanim JS policzy miejsce: tuż obok przycisku kontaktu */
+  left: calc(50% + var(--dol-w) / 2 - 62px);
+  bottom: var(--dol-dol);
+  width: 62px;
+  height: 62px;
+  transition:
+    translate 0.7s var(--ease-expo),
+    opacity 0.4s;
+}
+/* Kółko lupy stoi od pierwszej klatki dokładnie w swoim miejscu w pasku (kotwica na .pw-miejsce, razem z przesunięciem paska
+   i szerokością przycisku w danym języku), więc kiedy JS ustawia je w pikselach (spocznij w lupa.tsx), nic się nie przesuwa.
+   Styl z JS (left, top) dalej wygrywa: okno lupy rośnie jak wcześniej. Bez kotwic: wzór wyżej, poprawiony o miejsce na kroplę. */
+@supports (anchor-name: --a) {
+  .pw-lupa {
+    position-anchor: --pw-miejsce;
+    position-visibility: always;
+    left: anchor(left, calc(50% + var(--dol-w) / 2 - 62px));
+  }
+}
+@supports not (anchor-name: --a) {
+  @media (min-width: 318px) and (max-width: 560px) {
+    .pw-dol[data-czat] ~ .pw-lupa {
+      left: calc(50% - 37px + var(--dol-w) / 2 - 62px);
+    }
+  }
+}
+.pw-lupa.schowane {
+  translate: 0 120px;
+  opacity: 0;
+}
+.pw-lupa .otworz {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  z-index: 4 !important;
+  border-radius: 50%;
+}
+/* po myszy i palcu fokus wraca na lupę bez obwódki (lupa.tsx), a w trakcie ruchu obwódka nie jedzie razem z oknem */
+.pw-lupa .otworz[data-cicho]:focus-visible,
+.pw-lupa[data-ruch] .otworz:focus-visible {
+  outline: none;
+}
+/* zamykające się okno jest już tylko obrazem: kursor i kliknięcia należą do strony pod nim */
+.pw-lupa.zamyka,
+.pw-lupa.zamyka * {
+  pointer-events: none !important;
+}
+/* karetka pojawia się, gdy okno stoi, i nie jedzie razem z nim */
+.pw-lupa[data-ruch] input {
+  caret-color: transparent;
+}
+.pw-lupa .otworz .ikona {
+  width: 26px;
+  height: 26px;
+}
+.pw-lupa .srodek {
+  position: absolute !important;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.pw-lupa.on .srodek {
+  visibility: visible;
+}
+.pw-lupa > .g-pane {
+  background: linear-gradient(155deg, rgb(250 249 247 / 0.9), rgb(238 237 233 / 0.78) 45%, rgb(250 249 247 / 0.86));
+}
+.pw-lupa.on > .g-pane {
+  background: linear-gradient(155deg, rgb(255 255 255 / 0.9), rgb(246 245 242 / 0.8));
+}
+/* Dotyk (lupa-telefon.ts): okno .pw-okno od razu stoi na miejscu, a z kółka wyrasta .pw-rosnie, czyli jego tło w kawałkach.
+   Jedna pełna barwa wszędzie, więc zamiana kółka w tło i tła w okno jest niewidoczna. */
+.pw-okno {
+  position: fixed;
+  z-index: 60;
+  display: none;
+  --r: 42px;
+  touch-action: none;
+}
+.pw-okno.on {
+  display: block;
+}
+.pw-okno.zamyka,
+.pw-okno.zamyka * {
+  pointer-events: none !important;
+}
+.pw-okno > .g-pane,
+.pw-rosnie :is(i, b) {
+  background: #f9f8f6;
+}
+.pw-okno > .g-blask {
+  display: none;
+}
+.pw-okno .srodek {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* dół listy gaśnie pod paskiem w kolorze okna; maska zajmowałaby na telefonie dwie dodatkowe warstwy */
+.pw-okno .pw-wyniki {
+  touch-action: pan-y;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.pw-okno .srodek::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 44px;
+  border-radius: 0 0 54px 54px;
+  background: linear-gradient(rgb(249 248 246 / 0), #f9f8f6 86%);
+  pointer-events: none;
+}
+.pw-rosnie {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  display: none;
+  pointer-events: none;
+}
+.pw-rosnie.on {
+  display: block;
+}
+.pw-rosnie > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.pw-rosnie i {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+}
+.pw-rosnie b {
+  width: 100px;
+  height: 100px;
+}
+.pw-rosnie .ikona {
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+}
+/* kółko pod oknem znika i wraca od razu, bez przenikania; przycisk dalej przyjmuje fokus */
+.pw-lupa[data-pod] > * {
+  visibility: hidden;
+}
+.pw-lupa[data-pod] > .otworz {
+  visibility: visible;
+  opacity: 0;
+}
+/* dwie osie na całe okno: kolumna zdjęć i ikon (--kol) oraz kolumna napisów; lupa i wpisywany tekst stoją na tych samych */
+:is(.pw-lupa, .pw-okno) .srodek {
+  --kol: 76px;
+  --odst: 16px;
+}
+.pw-pole {
+  display: flex;
+  align-items: center;
+  gap: var(--odst);
+  padding: 0 14px 0 26px;
+  height: 84px;
+  flex: none;
+  border-bottom: 1px solid var(--color-linia);
+}
+.pw-pole > .ikona {
+  width: 26px;
+  height: 26px;
+  margin: 0 calc((var(--kol) - 26px) / 2);
+  flex: none;
+}
+.pw-pole input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  outline: 0;
+  /* bez mnożnika aA: pole już jest duże, a większe ucina podpowiedź "Szukaj albo zapytaj" na telefonie */
+  font-size: clamp(19px, 2.2vw, 25px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.pw-pole input::placeholder {
+  color: #716f69;
+  opacity: 1;
+}
+.pw-pole input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.pw-pole kbd {
+  font: 500 calc(13px * var(--tekst))/1 var(--font-tekst);
+  color: var(--color-cicho);
+  padding: 6px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--color-linia);
+  white-space: nowrap;
+}
+@media (hover: none), (max-width: 700px) {
+  .pw-pole kbd {
+    display: none;
+  }
+}
+.pw-zamknij {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  flex: none;
+  transition: background 0.3s;
+}
+.pw-zamknij:hover {
+  background: rgb(22 21 20 / 0.07);
+}
+.pw-wyniki {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 12px 34px;
+  overscroll-behavior: contain;
+  /* dół listy gaśnie przed zaokrągleniem okna, więc wiersz nigdy nie wygląda na ucięty */
+  --gasnie: linear-gradient(#000 calc(100% - 44px), transparent calc(100% - 6px));
+  -webkit-mask-image: var(--gasnie);
+  mask-image: var(--gasnie);
+}
+.pw-wyniki::-webkit-scrollbar-track {
+  margin-block: 6px 46px;
+}
+.pw-wyniki::-webkit-scrollbar {
+  width: 14px;
+}
+.pw-wyniki::-webkit-scrollbar-thumb {
+  border: 4px solid transparent;
+  border-radius: 7px;
+  background: rgb(22 21 20 / 0.28) content-box;
+}
+@media (hover: none) {
+  .pw-wyniki::-webkit-scrollbar {
+    display: none;
+  }
+}
+.pw-wstep {
+  margin: 0 !important;
+  padding: 14px 16px 8px calc(14px + var(--kol) + var(--odst));
+}
+.pw-wynik {
+  display: flex;
+  align-items: center;
+  gap: var(--odst);
+  width: 100%;
+  min-height: 64px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  text-align: left;
+  font-weight: 500;
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.25s;
+}
+.pw-wynik:hover,
+.pw-wynik:focus-visible {
+  background: rgb(22 21 20 / 0.07);
+}
+.pw-wynik:focus-visible {
+  outline-offset: -3px;
+}
+.pw-wynik img {
+  width: var(--kol);
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 14px;
+  flex: none;
+  background: var(--color-kartka);
+}
+.pw-wynik .pw-ik {
+  width: 44px;
+  height: 44px;
+  margin: 0 calc((var(--kol) - 44px) / 2);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: rgb(22 21 20 / 0.06);
+}
+.pw-wynik .pw-ik .ikona {
+  width: 20px;
+  height: 20px;
+}
+.pw-wynik > span:not(.pw-ik) {
+  min-width: 0;
+  flex: 1;
+}
+.pw-wynik small {
+  display: block;
+  font-size: calc(15px * var(--tekst));
+  font-weight: 400;
+  color: var(--color-cicho);
+}
+.pw-wynik small .nie {
+  color: var(--color-czerwien);
+}
+.pw-wynik.pw-zapytaj .pw-ik {
+  background: var(--color-tusz);
+  color: #f4f3f0;
+}
+/* soczewka kontaktowa: przezroczysty środek, kolor gęstnieje przy brzegu (odcień producenta), u góry światło */
+.pw-wynik .pw-socz {
+  background:
+    radial-gradient(38% 22% at 36% 20%, rgb(255 255 255 / 0.95), transparent),
+    radial-gradient(circle, transparent 26%, color-mix(in srgb, var(--b) 26%, transparent) 58%, color-mix(in srgb, var(--b) 62%, transparent) 70%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--b) 55%, transparent),
+    inset 0 -5px 9px rgb(255 255 255 / 0.55),
+    0 5px 12px color-mix(in srgb, var(--b) 26%, transparent);
+}
+.pw-odp {
+  margin: 4px 2px 10px;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: var(--color-tusz);
+  color: #f4f3f0;
+  line-height: 1.5;
+}
+.pw-odp ::selection {
+  background: rgb(255 255 255 / 0.24);
+}
+.pw-odp p + p {
+  margin-top: 0.35em;
+}
+.pw-odp small {
+  display: block;
+  margin-top: 8px;
+  font-size: calc(14px * var(--tekst));
+  color: #bab7b0;
+}
+.pw-odp-akcje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.pw-odp .btn {
+  color: var(--color-tusz);
+}
+.pw-odp .btn:focus-visible {
+  outline-color: #fff;
+}
+
+@media (max-width: 700px) {
+  :is(.pw-lupa, .pw-okno) .srodek {
+    --kol: 64px;
+    --odst: 14px;
+  }
+  .pw-wstep {
+    padding-inline: 14px;
+  }
+  .pw-wynik {
+    min-height: 56px;
+    padding-block: 6px;
+  }
+}
+.pw-mgla {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgb(229 228 225 / 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.4s,
+    visibility 0s 0.4s;
+}
+/* dotyk: strona pod lupą stoi, więc zamiast rozmycia całego ekranu gęstsza mgła */
+@media (pointer: coarse) {
+  .pw-mgla {
+    background: rgb(229 228 225 / 0.86);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.pw-mgla.on {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s;
+}
+@supports (corner-shape: squircle) {
+  .pw-wynik,
+  .pw-odp {
+    corner-shape: squircle;
+    border-radius: 28px;
+  }
+  .pw-wynik img {
+    corner-shape: squircle;
+    border-radius: 20px;
+  }
+}
+
+/* ================= krawędzie ekranu: progresywne rozmycie pod menu i za dolnym paskiem ================= */
+@property --pw-kr {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e5e4e1;
+}
+.pw-kraw {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 36;
+  height: clamp(70px, 11vh, 108px);
+  pointer-events: none;
+  --o: 0;
+  transition: --pw-kr 0.5s var(--ease-expo);
+}
+.pw-kraw.g {
+  top: 0;
+  --k: to bottom;
+}
+.pw-kraw.d {
+  bottom: 0;
+  --k: to top;
+  height: clamp(84px, 12vh, 118px);
+}
+.pw-kraw i {
+  position: absolute;
+  inset: 0;
+  opacity: var(--o);
+  -webkit-backdrop-filter: blur(var(--b));
+  backdrop-filter: blur(var(--b));
+  -webkit-mask-image: linear-gradient(var(--k), #000 var(--e), transparent var(--f));
+  mask-image: linear-gradient(var(--k), #000 var(--e), transparent var(--f));
+}
+.pw-kraw::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--o);
+  background: linear-gradient(
+    var(--k),
+    color-mix(in srgb, var(--pw-kr) 84%, transparent),
+    color-mix(in srgb, var(--pw-kr) 46%, transparent) 30%,
+    color-mix(in srgb, var(--pw-kr) 14%, transparent) 64%,
+    transparent
+  );
+}
+.pw-kraw i:nth-child(1) {
+  --b: 2.5px;
+  --e: 45%;
+  --f: 100%;
+}
+.pw-kraw i:nth-child(2) {
+  --b: 9px;
+  --e: 26%;
+  --f: 62%;
+}
+.pw-kraw i:nth-child(3) {
+  --b: 23px;
+  --e: 0%;
+  --f: 30%;
+}
+@media (max-width: 700px) {
+  .pw-kraw i:nth-child(1) {
+    --b: 4px;
+    --e: 40%;
+    --f: 100%;
+  }
+  .pw-kraw i:nth-child(2) {
+    --b: 22px;
+    --e: 0%;
+    --f: 38%;
+  }
+  .pw-kraw i:nth-child(3) {
+    display: none;
+  }
+}
+/* dotyk: jedno rozmycie na krawędź, resztę robi wygaszenie w kolorze sekcji */
+@media (pointer: coarse) {
+  .pw-kraw i:nth-child(odd) {
+    display: none;
+  }
+  .pw-kraw i:nth-child(2) {
+    --b: 7px;
+    --e: 34%;
+    --f: 100%;
+  }
+}
+html.stop .pw-kraw {
+  display: none;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pw-kraw {
+    display: none;
+  }
+}
+
+/* ================= pasek przewijania: szklana pigułka zamiast paska ================= */
+/* systemowy pasek strony ukryty od pierwszej klatki (pasek.tsx rysuje własny), więc szerokość strony nie skacze
+   przy html.stop ani po załadowaniu skryptu; wewnętrzne przewijane okna mają cienki pasek poniżej */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+body *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+  background: transparent;
+}
+body *::-webkit-scrollbar-thumb {
+  background: rgb(22 21 20 / 0.28);
+  border-radius: 3px;
+}
+body *::-webkit-scrollbar-thumb:hover {
+  background: rgb(22 21 20 / 0.45);
+}
+:is(.pw-odp, .glass.dark) *::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.32);
+}
+body *::-webkit-scrollbar-track,
+body *::-webkit-scrollbar-corner {
+  background: transparent;
+}
+body *::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.pw-pasek {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 100%;
+  pointer-events: none;
+}
+html.stop .pw-pasek,
+.pw-pasek.schowane {
+  display: none;
+}
+.pw-uchwyt {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 44px;
+  height: 84px;
+  pointer-events: none;
+  touch-action: none;
+  cursor: grab;
+  will-change: transform;
+}
+.pw-pasek.on .pw-uchwyt {
+  pointer-events: auto;
+}
+@media (hover: hover) {
+  .pw-uchwyt {
+    pointer-events: auto;
+  }
+}
+.pw-pasek.ciagnie .pw-uchwyt {
+  cursor: grabbing;
+}
+.pw-uchwyt i {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  width: 7px;
+  height: 52px;
+  margin-top: -26px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.36) 50%, rgb(255 255 255 / 0.66));
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  backdrop-filter: blur(8px) saturate(1.4);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.9),
+    0 0 0 1px rgb(22 21 20 / 0.22),
+    0 6px 16px rgb(22 21 20 / 0.2);
+  opacity: 0;
+  transform: translateX(12px);
+  transition:
+    opacity 0.5s var(--ease-expo),
+    transform 0.7s var(--ease-expo),
+    width 0.45s var(--ease-expo),
+    height 0.45s var(--ease-expo),
+    margin 0.45s var(--ease-expo),
+    right 0.45s var(--ease-expo);
+}
+.pw-uchwyt i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(170deg, #fff 18%, #ff9a3d 42%, #3f8cff 58%, #fff 82%);
+  opacity: 0.75;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+}
+.pw-pasek.on .pw-uchwyt i {
+  opacity: 1;
+  transform: none;
+}
+.pw-uchwyt:hover i,
+.pw-pasek.ciagnie .pw-uchwyt i {
+  width: 11px;
+  height: 68px;
+  margin-top: -34px;
+  right: 6px;
+}
+.pw-nazwa {
+  position: absolute;
+  right: 52px;
+  top: 0;
+  white-space: nowrap;
+  padding: 9px 18px 10px;
+  border-radius: 99px;
+  font: 600 calc(15px * var(--tekst))/1.2 var(--font-tekst);
+  letter-spacing: -0.005em;
+  color: var(--color-tusz);
+  background: linear-gradient(155deg, rgb(250 249 247 / 0.92), rgb(238 237 233 / 0.84));
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.9),
+    0 0 0 1px rgb(22 21 20 / 0.16),
+    0 10px 26px rgb(22 21 20 / 0.18);
+  opacity: 0;
+  translate: 10px 0;
+  transition:
+    opacity 0.35s var(--ease-expo),
+    translate 0.6s var(--ease-expo);
+}
+.pw-nazwa:empty {
+  display: none;
+}
+.pw-pasek.nazwa.on .pw-nazwa {
+  opacity: 1;
+  translate: 0 0;
+}
+/* dotyk: złapany uchwyt rośnie sprężyście jak w iPhonie i wystaje spod palca, a nazwa stoi obok palca, nie pod nim.
+   Bez rozmycia tła: małe szkło nad całą stroną kosztuje osobną warstwę, a widać je przez chwilę */
+@media (hover: none) {
+  .pw-pasek {
+    right: env(safe-area-inset-right, 0px);
+  }
+  .pw-uchwyt {
+    width: 48px;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .pw-pasek:not(.on) .pw-uchwyt {
+    will-change: auto;
+  }
+  .pw-uchwyt i {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: linear-gradient(180deg, #fff, rgb(246 245 242 / 0.94) 50%, #fff);
+    transition:
+      opacity 0.5s var(--ease-expo),
+      transform 0.7s var(--ease-expo),
+      width 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+      height 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+      margin 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+      right 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .pw-pasek.palec .pw-uchwyt i {
+    width: 17px;
+    height: 96px;
+    margin-top: -48px;
+    right: 8px;
+  }
+  .pw-nazwa {
+    right: 76px;
+    max-width: calc(100vw - 92px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 11px 20px 12px;
+    font-size: calc(17px * var(--tekst));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: linear-gradient(155deg, #fcfbf9, #f1f0ec);
+  }
+}
+
+/* ================= kursor z płynnego szkła (tylko mysz) ================= */
+.pw-kursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+}
+.pw-kursor * {
+  pointer-events: none;
+}
+html.pw-k-wl,
+html.pw-k-wl :not([data-wlasny-kursor], [data-wlasny-kursor] *) {
+  cursor: none !important;
+}
+html.pw-k-wl
+  :is(
+    input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]),
+    textarea,
+    [contenteditable=""],
+    [contenteditable="true"]
+  ) {
+  cursor: text !important;
+}
+.pw-k-warstwa {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: visible;
+}
+.pw-k-rama {
+  opacity: 0;
+}
+/* zgaszona ramka (kursor.ts: bez data-widac) nie jest rysowana ani przeliczana */
+.pw-k-rama:not([data-widac]) {
+  display: none;
+}
+.pw-k-rama path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.pw-k-cien {
+  stroke: rgb(22 21 20 / 0.15);
+  stroke-width: 3;
+}
+.pw-k-linia {
+  stroke: url(#pw-k-g);
+  stroke-width: 1.4;
+}
+.pw-k-rama-d .pw-k-cien {
+  stroke: rgb(22 21 20 / 0.34);
+  stroke-width: 4.5;
+}
+/* tętno tylko przy widocznej ramce (kursor.ts: data-widac): grubość kreski to układ i malowanie w każdej klatce */
+.pw-k-rama-d[data-widac] .pw-k-cien {
+  animation: pw-k-tetno 1.7s cubic-bezier(0.62, 0.1, 0.38, 0.9) infinite;
+}
+.pw-k-rama-d .pw-k-linia {
+  stroke-width: 2;
+}
+@keyframes pw-k-tetno {
+  50% {
+    stroke-opacity: 0.35;
+    stroke-width: 9;
+  }
+}
+.pw-k-fala {
+  fill: none;
+  stroke: #8c8a85;
+  stroke-width: 1.8;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pw-k-fala.mocna {
+  stroke: #5c5a55;
+}
+.pw-k-kropla {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  opacity: 0;
+  will-change: transform;
+  background: radial-gradient(120% 120% at 32% 22%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.42) 34%, rgb(255 255 255 / 0.07) 62%, rgb(22 21 20 / 0.1));
+  box-shadow:
+    inset 0 0 0 1px rgb(22 21 20 / 0.32),
+    inset 0 -3px 5px rgb(22 21 20 / 0.14),
+    inset 0 2px 2px rgb(255 255 255 / 0.9),
+    0 4px 12px rgb(22 21 20 / 0.18);
+  -webkit-backdrop-filter: blur(1px) saturate(1.8) brightness(1.06);
+  backdrop-filter: blur(1px) saturate(1.8) brightness(1.06);
+  transition:
+    background 0.35s,
+    box-shadow 0.35s;
+}
+.pw-k-kropla i {
+  position: absolute;
+  left: 22%;
+  top: 14%;
+  width: 34%;
+  height: 26%;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.85);
+  filter: blur(1px);
+  transition: opacity 0.3s;
+}
+.pw-k-kropla[data-tryb="przycisk"] {
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 60%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.8),
+    0 0 0 1px rgb(22 21 20 / 0.16),
+    0 12px 28px rgb(22 21 20 / 0.12);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.pw-k-kropla[data-tryb="przycisk"] i,
+.pw-k-kropla[data-tryb="tekst"] i {
+  opacity: 0;
+}
+.pw-k-kropla[data-tryb="tekst"] {
+  background: linear-gradient(#5a5853, #161514);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.3),
+    0 1px 4px rgb(22 21 20 / 0.25);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.pw-k-nad-ciemnym .pw-k-kropla[data-tryb="tekst"] {
+  background: linear-gradient(#fff, #cfccc6);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.4),
+    0 1px 4px rgb(0 0 0 / 0.4);
+}
+.pw-k-kropla[data-tryb="duza"] {
+  background: radial-gradient(120% 120% at 32% 22%, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.18) 40%, rgb(255 255 255 / 0) 70%);
+}
+.pw-k-kropla[data-tryb="ciagnij"] {
+  background: radial-gradient(120% 120% at 32% 22%, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.22) 40%, rgb(255 255 255 / 0.04) 70%);
+}
+.pw-k-kropla[data-tryb="ciagnij"]::before,
+.pw-k-kropla[data-tryb="ciagnij"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border: solid #161514;
+  border-width: 0 0 1.7px 1.7px;
+  opacity: 0.75;
+}
+.pw-k-kropla[data-tryb="ciagnij"]::before {
+  left: 9px;
+  transform: rotate(45deg);
+}
+.pw-k-kropla[data-tryb="ciagnij"]::after {
+  right: 9px;
+  transform: rotate(-135deg);
+}
+/* okulary w hero obracają się w każdą stronę: strzałki też są cztery */
+.pw-k-kropla[data-tryb="ciagnij"][data-kula]::before {
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  transform: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%23161514' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19l-3 3 3 3M32 19l3 3-3 3M19 12l3-3 3 3M19 32l3 3 3-3'/%3E%3C/svg%3E") center / 44px 44px no-repeat;
+}
+.pw-k-kropla[data-tryb="ciagnij"][data-kula]::after {
+  display: none;
+}
+.pw-k-kropla[data-tryb="ciagnij"][data-kula] i {
+  opacity: 0;
+}
+.pw-k-kropla[data-tryb="obraz"] {
+  visibility: hidden;
+}
+.pw-k-nad-ciemnym .pw-k-kropla {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.45),
+    inset 0 -3px 5px rgb(0 0 0 / 0.2),
+    0 4px 12px rgb(0 0 0 / 0.35);
+}
+.pw-k-punkt {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #161514;
+  opacity: 0;
+  transition: opacity 0.2s;
+  will-change: transform;
+}
+.pw-k-nad-ciemnym .pw-k-punkt {
+  background: #f4f3f0;
+}
+.pw-k-lupa {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  opacity: 0;
+  transform-origin: 48px 48px;
+  will-change: transform, opacity;
+  -webkit-backdrop-filter: saturate(1.15) contrast(1.05) brightness(1.04);
+  backdrop-filter: saturate(1.15) contrast(1.05) brightness(1.04);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.85),
+    inset 0 -8px 16px rgb(22 21 20 / 0.16),
+    inset 0 6px 12px rgb(255 255 255 / 0.3),
+    0 0 0 1px rgb(22 21 20 / 0.2),
+    0 14px 32px rgb(22 21 20 / 0.22);
+}
+.pw-k-lupa.lamie {
+  -webkit-backdrop-filter: url(#pw-k-lupa-f) saturate(1.1);
+  backdrop-filter: url(#pw-k-lupa-f) saturate(1.1);
+}
+.pw-k-lupa::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(56% 34% at 34% 16%, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 72%);
+}
+.pw-k-duch {
+  position: fixed;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transition: opacity 0.35s;
+  will-change: transform;
+}
+.pw-k-duch-jest .pw-k-duch {
+  opacity: 1;
+}
+/* dotyk: kropli, punktu i soczewki kursora nie ma, a fala obrysu i duch dostają warstwę tylko na czas, kiedy je widać */
+@media (pointer: coarse) {
+  .pw-k-kropla,
+  .pw-k-punkt,
+  .pw-k-lupa {
+    display: none;
+  }
+  .pw-k-duch {
+    will-change: auto;
+  }
+  .pw-kursor:not(.pw-k-duch-jest) .pw-k-duch {
+    visibility: hidden;
+    transition:
+      opacity 0.35s,
+      visibility 0s 0.35s;
+  }
+  .pw-kursor:not(.pw-k-duch-jest, .pw-k-fala-jest) .pw-k-warstwa {
+    visibility: hidden;
+    transition: visibility 0s 0.6s;
+  }
+}
+.pw-k-strzalka {
+  width: 30px;
+  height: 30px;
+  margin: -3.6px 0 0 -6px;
+  overflow: visible;
+  filter: drop-shadow(0 4px 8px rgb(22 21 20 / 0.32));
+}
+.pw-k-strzalka path {
+  fill: rgb(255 255 255 / 0.95);
+  stroke: #161514;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.pw-k-podpis {
+  position: absolute;
+  left: 22px;
+  top: 28px;
+  width: max-content;
+  max-width: 270px;
+  padding: 9px 15px;
+  border-radius: 18px;
+  background: rgb(22 21 20 / 0.9);
+  color: #f4f3f0;
+  font: 500 calc(14px * var(--tekst))/1.35 var(--font-tekst);
+  letter-spacing: -0.005em;
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+  transform-origin: 0 0;
+  transition:
+    opacity 0.3s,
+    transform 0.55s var(--ease-expo);
+  box-shadow: 0 10px 26px rgb(22 21 20 / 0.22);
+}
+.pw-k-podpis.on {
+  opacity: 1;
+  transform: none;
+}
+.pw-k-podpis.lewo {
+  left: auto;
+  right: 12px;
+  transform-origin: 100% 0;
+}
+.pw-k-podpis:empty {
+  display: none;
+}
+
+/* ================= odsłony tekstu (stany ukryte tylko z html.pw-ru) ================= */
+/* czeka na wjazd na ekran: tylko przezroczysty, tekst jeszcze niepocięty */
+html.pw-ru .pw-odsl:not(.pw-gra):not(.pw-jest) {
+  opacity: 0;
+}
+/* Ostrość: podwójny obraz każdego słowa schodzi się w jeden, światło między literami się zamyka. Bez rozmycia. */
+html.pw-ru .pw-ost .pw-s {
+  display: inline-block;
+  opacity: 0;
+  letter-spacing: calc(var(--ls0, 0px) + 0.22em);
+  margin-right: calc(var(--n, 1) * -0.22em);
+  transform: translateX(calc(var(--n, 1) * -0.11em));
+  text-shadow:
+    -0.16em 0 0 color-mix(in srgb, currentColor 34%, transparent),
+    0.16em 0 0 color-mix(in srgb, currentColor 34%, transparent);
+  transition:
+    opacity 0.55s var(--ease-expo),
+    text-shadow 1.1s var(--ease-rampa),
+    letter-spacing 1.15s var(--ease-expo),
+    margin-right 1.15s var(--ease-expo),
+    transform 1.15s var(--ease-expo);
+  transition-delay: calc(var(--i, 0) * var(--pw-krok, 60ms));
+}
+html.pw-ru .pw-ost.pw-jest .pw-s {
+  opacity: 1;
+  letter-spacing: var(--ls0, 0px);
+  margin-right: 0;
+  transform: none;
+  text-shadow:
+    0 0 0 transparent,
+    0 0 0 transparent;
+}
+/* Kurtyna: wiersze wysuwają się spod krawędzi */
+html.pw-ru .pw-kur .pw-w {
+  display: block;
+  clip-path: inset(-0.2em -0.6em -0.24em -0.6em);
+}
+html.pw-ru .pw-kur .pw-wi {
+  display: block;
+  transform: translateY(128%);
+  transition: transform calc(0.74s * var(--pw-t, 1)) var(--ease-rampa);
+  transition-delay: calc(var(--i, 0) * 74ms * var(--pw-t, 1));
+}
+html.pw-ru .pw-kur.pw-jest .pw-wi {
+  transform: none;
+}
+/* Tablica: litery przeskakują po E F P T O Z L D, aż trafią w słowo */
+.pw-zw {
+  display: inline;
+}
+.pw-zw.nw {
+  display: inline-block;
+  white-space: nowrap;
+}
+.pw-z {
+  display: inline-block;
+  position: relative;
+}
+.pw-z0 {
+  opacity: 0;
+}
+.pw-z1 {
+  color: transparent !important;
+}
+.pw-z1::after {
+  content: attr(data-z);
+  position: absolute;
+  inset: 0 -0.3em;
+  text-align: center;
+  color: var(--pw-c, currentColor);
+  opacity: 0.5;
+}
+/* Soczewka: okrągłe szkło przesuwa się po nagłówku i go odsłania */
+.pw-odsl-lupa {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform, opacity;
+  box-shadow:
+    inset 0 0 0 2.5px rgb(22 21 20 / 0.7),
+    inset 0 0 0 4px rgb(255 255 255 / 0.8),
+    inset 0 0 24px 6px rgb(63 140 255 / 0.2),
+    inset 0 0 46px 10px rgb(255 154 61 / 0.15);
+}
+.glass.dark .pw-odsl-lupa {
+  box-shadow:
+    inset 0 0 0 2.5px rgb(255 255 255 / 0.75),
+    inset 0 0 0 4px rgb(0 0 0 / 0.5),
+    inset 0 0 24px 6px rgb(63 140 255 / 0.3),
+    inset 0 0 46px 10px rgb(255 154 61 / 0.22);
+}
+
+/* ================= ściany z tynku w sekcjach (warstwa pod treścią) ================= */
+.pw-sciany {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  overflow: visible;
+  overflow-x: clip;
+  pointer-events: none;
+}
+/* na dotyku ściany jadą ze stroną (sciany.tsx), więc nie potrzebują warstw */
+@media (pointer: fine) {
+  .pw-sciany .mur {
+    will-change: transform;
+  }
+}
+.pw-sciany .mur.l:not(.dalej),
+:is(#soczewki, #kontakt) .mur.l {
+  --dal: 290px;
+}
+/* wąski ekran: tekst leży na tynku, więc tynk jest spokojniejszy */
+@media (max-width: 1000px) {
+  .pw-sciany .mur,
+  :is(#wizyta, #soczewki, #salony, #kontakt) .mur {
+    opacity: 0.48;
+  }
+}
+@media (max-width: 600px) {
+  .pw-sciany .mur,
+  :is(#wizyta, #soczewki, #salony, #kontakt) .mur {
+    opacity: 0.32;
+  }
+}
+.mur.pw-odwr {
+  scale: 1 -1;
+}
+.mur.pw-krotki {
+  height: min(820px, 100vh);
+}
+.mur.pw-niski {
+  height: min(900px, 110vh);
+}
+.mur.pw-od-dolu {
+  translate: 0 -100%;
+}
+.pw-tlo {
+  position: absolute;
+  z-index: -1;
+  width: min(1200px, 96vw);
+  aspect-ratio: 1.45;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.24) 52%, rgb(255 255 255 / 0));
+}
+
+/* ================= spokojny ruch tam, gdzie strona stoi; pauza poza ekranem ================= */
+/* nie na dotyku: animacja przezroczystości robi warstwę z każdej ramki, także zatrzymana, i trzyma ją w pamięci telefonu */
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  /* bez zmiennej grania na sekcji: zmiana dziedziczonej zmiennej przeliczała styl całej sekcji przy każdym wejściu
+     i wyjściu z ekranu (skok klatki w trakcie przewijania); klasa pw-widac trafia tylko w ramki i kropki niżej */
+  .glass:nth-child(3n + 2) {
+    --pw-d: -2.7s;
+  }
+  .glass:nth-child(3n) {
+    --pw-d: -5.2s;
+  }
+  /* poza ekranem sekcja nie ma animacji wcale (nie tylko pauzy): zatrzymana też trzyma każdą ramkę na osobnej warstwie,
+     a ponad 30 warstw składa się przy każdej klatce przewijania. Klasa przychodzi z zapasem 8%, więc start jest niewidoczny */
+  html.pw-ru :is(.pw-sek.pw-widac, .pw-menu, .pw-jezyk, .pw-dol) .glass > .g-ring,
+  html.pw-ru .pw-lupa > .g-ring {
+    animation: pw-blask 6.8s var(--ease-rampa) var(--pw-d, 0s) infinite alternate;
+  }
+  html.pw-ru .pw-tlo {
+    animation: pw-tlo 26s var(--ease-rampa) var(--pw-d, 0s) infinite alternate;
+  }
+  html.pw-ru .pw-tlo.p {
+    animation-name: pw-tlo-p;
+  }
+  html.pw-ru .pw-sek.pw-widac .stan:not(.nie)::before {
+    animation: pw-puls 2.4s var(--ease-rampa) infinite alternate;
+  }
+  /* w trakcie przewijania kółkiem (Lenis daje html.lenis-scrolling) ozdobne pętle stoją: każda ich klatka to przeliczenie
+     stylu na wątku głównym, a w ruchu ich nie widać. Pauza, nie zdjęcie animacji: warstwy zostają i nic się nie przerysowuje */
+  html.lenis-scrolling :is(.g-ring, .pw-tlo),
+  html.lenis-scrolling .stan::before {
+    animation-play-state: paused !important;
+  }
+}
+@keyframes pw-blask {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.55;
+  }
+}
+@keyframes pw-tlo {
+  to {
+    transform: translate(34%, 18%) scale(1.14);
+  }
+}
+@keyframes pw-tlo-p {
+  to {
+    transform: translate(-30%, -16%) scale(0.9);
+  }
+}
+@keyframes pw-puls {
+  to {
+    opacity: 0.5;
+    transform: scale(0.78);
+  }
+}
+
+/* ================= stopka ================= */
+.pw-stopka {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  padding: clamp(90px, 12vw, 170px) 0 calc(var(--dol-dol) + 104px);
+}
+.pw-stopka .mur {
+  height: min(900px, 110vh);
+}
+/* dotyk: unosząca się oprawka maluje się po treści strony (main ma z-index 1, .pw-lewit 2). Pod treścią jej animacja robiła
+   z całej strony osobną warstwę, 163 MB, także gdy stała poza ekranem */
+@media (pointer: coarse) {
+  .pw-stopka {
+    isolation: auto;
+  }
+  .pw-stopka > .mur {
+    z-index: 0;
+  }
+  .pw-stopka > .wrap {
+    position: relative;
+  }
+}
+.pw-stopka-gora {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr)) minmax(0, 0.9fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: start;
+}
+.pw-stopka-marka svg {
+  width: 64px;
+  height: 40px;
+  overflow: visible;
+}
+.pw-stopka h2,
+.pw-stopka h3 {
+  font-family: var(--font-tekst);
+  font-size: calc(13px * var(--tekst));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-cicho);
+  margin-bottom: 16px;
+}
+.pw-salon-nazwa {
+  font: 400 clamp(26px, 2.4vw, 34px) / 0.95 var(--font-tablica);
+  letter-spacing: 0.01em;
+  margin-bottom: 14px;
+  padding-top: 0.08em;
+}
+/* cztery kolumny: obie nazwy w jednym wierszu, żeby adresy salonów stały na tej samej wysokości */
+@media (min-width: 1101px) {
+  .pw-salon-nazwa {
+    font-size: min(2.08vw, 29px);
+    white-space: nowrap;
+  }
+}
+.pw-stopka address {
+  font-style: normal;
+}
+.pw-godz {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 16px;
+  margin-top: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.pw-godz dt {
+  color: var(--color-cicho);
+}
+.pw-godz dd.zam {
+  color: var(--color-cicho);
+}
+.pw-stopka-linki {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+}
+.pw-stopka a:not(.btn) {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.5s var(--ease-expo);
+  width: fit-content;
+}
+.pw-stopka a:not(.btn):hover,
+.pw-stopka a:not(.btn):focus-visible {
+  background-size: 100% 1px;
+}
+.pw-stopka-linki a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+.pw-stopka-linki .ikona {
+  width: 18px;
+  height: 18px;
+}
+.pw-stopka nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pw-stopka nav li a {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+}
+.pw-stopka nav + h2,
+.pw-stopka ul + h2 {
+  margin-top: 28px;
+}
+.pw-stopka-jezyki {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 18px !important;
+}
+.pw-stopka-jezyki a[aria-current="true"] {
+  font-weight: 600;
+  background-size: 100% 1px;
+}
+/* znak DOBNER jak układ "Głębszy" z rozpiski: tynk przy brzegach, litery z tablicy z delikatną fakturą tynku */
+.pw-znak-miejsce {
+  position: relative;
+  /* tyle, żeby większa oprawka nie weszła na kolumny nad znakiem */
+  margin-top: clamp(130px, 17vw, 270px);
+}
+/* oprawka unosi się nad prawym górnym rogiem znaku; cień pada na tynk i słabnie, gdy oprawka jest wyżej */
+.pw-lewit {
+  position: absolute;
+  z-index: 2;
+  right: clamp(14px, 4.5%, 64px);
+  top: 0;
+  width: clamp(250px, 40vw, 590px);
+  aspect-ratio: 799 / 362;
+  translate: 0 -62%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-expo);
+}
+.pw-lewit.gotowa {
+  opacity: 1;
+}
+.pw-lewit canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pw-lewit i {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 100%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(22 21 20 / 0.4), rgb(22 21 20 / 0.14) 55%, rgb(22 21 20 / 0));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pw-lewit canvas {
+    animation: pw-lewit 7s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  }
+  .pw-lewit i {
+    animation: pw-lewit-cien 7s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  }
+  .pw-lewit:not(.gra) > * {
+    animation-play-state: paused;
+  }
+}
+@keyframes pw-lewit {
+  from {
+    transform: translateY(5%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-9%) rotate(-1.5deg);
+  }
+}
+@keyframes pw-lewit-cien {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.86);
+    opacity: 0.62;
+  }
+}
+.pw-znak {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 5.2;
+  min-height: 190px;
+  border-radius: 44px;
+  overflow: hidden;
+  background: var(--color-tynk);
+  box-shadow:
+    inset 0 0 0 1px rgb(22 21 20 / 0.06),
+    0 30px 80px -40px rgb(22 21 20 / 0.35);
+  display: grid;
+  place-items: center;
+  /* wczytywanie: tynk w literach (tło z CSS, 120 KB) pobiera się dopiero przy stopce, nie razem z pierwszym ekranem;
+     wymiary daje aspect-ratio, więc pominięta treść niczego nie przesuwa */
+  content-visibility: auto;
+}
+@supports (corner-shape: squircle) {
+  .pw-znak {
+    corner-shape: squircle;
+    border-radius: 72px;
+  }
+}
+.pw-znak img {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 37%;
+  max-width: none;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(var(--mk, 90deg), #000 42%, transparent 82%);
+  mask-image: linear-gradient(var(--mk, 90deg), #000 42%, transparent 82%);
+}
+.pw-znak img.l {
+  left: 0;
+  object-position: right center;
+}
+.pw-znak img.p {
+  right: 0;
+  --mk: 270deg;
+  object-position: left center;
+}
+.pw-znak p {
+  position: relative;
+  z-index: 1;
+  font: 400 clamp(56px, 15vw, 236px) / 0.7 var(--font-tablica);
+  letter-spacing: 0.01em;
+  padding-top: 0.12em;
+  color: transparent;
+  background:
+    linear-gradient(rgb(22 21 20 / 0.86), rgb(22 21 20 / 0.86)),
+    url("/sciany/sciana-c-p.webp") center / 140% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  user-select: none;
+}
+.pw-stopka-dol {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 28px;
+  margin-top: 28px;
+}
+.pw-stopka-dol p {
+  margin: 0;
+  line-height: 40px;
+}
+@media (max-width: 560px) {
+  .pw-stopka-dol p {
+    line-height: 1.5;
+  }
+}
+.pw-stopka-dol a {
+  display: inline-block;
+  line-height: 1.4;
+  padding: 9px 0;
+  font-weight: 600;
+  color: var(--color-tusz);
+  background-position: 0 calc(100% - 8px);
+}
+@media (max-width: 1100px) {
+  .pw-stopka-gora {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* telefon: nad dolnym paskiem stoi jeszcze powrót na górę (a na bardzo wąskim ekranie kropla czatu), więc ostatnie linki kończą się wyżej */
+@media (max-width: 560px) {
+  .pw-stopka {
+    padding-bottom: calc(var(--dol-dol) + 166px);
+  }
+}
+@media (max-width: 640px) {
+  .pw-stopka-gora {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pw-znak {
+    border-radius: 32px;
+    aspect-ratio: 16 / 7;
+  }
+}
+
+/* ================= strony prawne ================= */
+.pw-prawne {
+  padding-top: clamp(140px, 16vw, 220px);
+  padding-bottom: clamp(60px, 8vw, 120px);
+}
+.pw-prawne-uklad {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 110px);
+  margin-top: clamp(50px, 6vw, 90px);
+  align-items: start;
+}
+.pw-spis {
+  position: sticky;
+  top: calc(var(--menu-dol) + 24px);
+}
+.pw-spis h2 {
+  font: 600 calc(13px * var(--tekst))/1.3 var(--font-tekst);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-cicho);
+  margin-bottom: 14px;
+}
+.pw-spis ol {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pw-spis a {
+  display: block;
+  padding: 7px 14px;
+  margin-left: -14px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: var(--color-cicho);
+  font-weight: 500;
+  font-size: calc(15px * var(--tekst));
+  line-height: 1.35;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.pw-spis a:hover {
+  background: rgb(22 21 20 / 0.06);
+  color: var(--color-tusz);
+}
+.pw-tresc {
+  max-width: 44em;
+}
+.pw-tresc section + section {
+  margin-top: clamp(44px, 5vw, 70px);
+}
+.pw-tresc h2 {
+  font-family: var(--font-szeryf);
+  font-weight: 360;
+  font-size: clamp(28px, 2.6vw, 40px);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  margin-bottom: 18px;
+  scroll-margin-top: calc(var(--menu-dol) + 24px);
+}
+.pw-tresc p,
+.pw-tresc li {
+  font-size: calc(18px * var(--tekst));
+  line-height: 1.62;
+  text-wrap: pretty;
+}
+.pw-tresc ul {
+  margin: 0.8em 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+}
+.pw-tresc li {
+  position: relative;
+  padding-left: 1.3em;
+}
+.pw-tresc li::before {
+  content: "";
+  position: absolute;
+  left: 0.1em;
+  top: 0.72em;
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 50%;
+  background: var(--color-beton);
+}
+.pw-tresc a {
+  font-weight: 500;
+}
+.pw-tresc .pw-uzupelnij {
+  background: rgb(242 194 0 / 0.22);
+  border-radius: 6px;
+  padding: 0 0.25em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+@media (max-width: 900px) {
+  .pw-prawne-uklad {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pw-spis {
+    position: static;
+  }
+}
+
+/* ================= 404 ================= */
+.pw-404 {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  padding: clamp(110px, 13vh, 180px) 0 clamp(120px, 14vh, 160px);
+}
+.pw-404 .mur {
+  height: min(900px, 110vh);
+}
+.pw-404-tablica {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.18em;
+  font-family: var(--font-tablica);
+  line-height: 0.78;
+  letter-spacing: 0.02em;
+}
+.pw-404-tablica span:nth-child(1) {
+  font-size: clamp(104px, min(26vw, 24vh), 330px);
+}
+.pw-404-tablica span:nth-child(2) {
+  font-size: clamp(36px, min(7vw, 7vh), 92px);
+  color: var(--color-grafit);
+  letter-spacing: 0.18em;
+}
+.pw-404-tablica span:nth-child(3) {
+  font-size: clamp(20px, min(3vw, 3.4vh), 38px);
+  color: var(--color-beton);
+  letter-spacing: 0.3em;
+}
+.pw-404-akcje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-k-rama-d[data-widac] .pw-k-cien {
+    animation: none;
+  }
+  .pw-k-podpis,
+  .pw-k-duch,
+  .pw-menu,
+  .pw-jezyk,
+  .pw-dol,
+  .pw-lupa {
+    transition: none;
+  }
+}
+@media print {
+  .pw-menu,
+  .pw-jezyk,
+  .pw-dol,
+  .pw-lupa,
+  .pw-mgla,
+  .pw-kraw,
+  .pw-pasek,
+  .pw-kursor,
+  .pw-sciany {
+    display: none !important;
+  }
+}

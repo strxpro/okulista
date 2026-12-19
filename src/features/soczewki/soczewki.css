@@ -1,0 +1,1305 @@
+/*
+ * Soczewki: jedna karta wyboru, obok pudełko 3D. Przedrostek so-. Pola, karta i licznik mocy: wizyta.css (wz-).
+ * Układ: szeroko dwie kolumny (nagłówek, pudełko i podgląd ostrości | karta), na oknie średnim nagłówek obok pudełka
+ * i karta pod nimi, na telefonie jedna kolumna. Cały wybór mieści się na jednym ekranie (telefon: na dwóch).
+ * Promienie: segment = szkło rzędu - 6 px, karta = szkło rzędu + odstęp karty, więc kontury są równoległe.
+ */
+.so {
+  display: contents;
+  --odstep: 10px;
+  --segment: 44px;
+}
+.wrap:has(> .so) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "glowa" "scena" "karta" "stopka";
+  row-gap: 10px;
+}
+.so-glowa {
+  grid-area: glowa;
+}
+.so-glowa .wz-h {
+  margin-bottom: 0;
+  font-size: clamp(40px, 6.4vw, 72px);
+}
+.so-glowa > div {
+  display: none;
+}
+.so-scena {
+  grid-area: scena;
+}
+.so > #socz {
+  grid-area: karta;
+  align-self: start;
+  --r: 44px;
+  padding: 14px;
+}
+.so-stopka {
+  grid-area: stopka;
+  display: grid;
+  gap: 32px;
+  margin-top: 28px;
+}
+/* tło sekcji rośnie razem z kartą; nie może być punktem zaczepienia przewijania, bo strona by podskakiwała */
+#soczewki > :not(.wrap) {
+  overflow-anchor: none;
+}
+.so p {
+  text-wrap: pretty;
+}
+.so > .wz-karta > .wz-tresc {
+  display: grid;
+  gap: var(--odstep);
+}
+.so > .wz-karta > .so-firmy + .wz-tresc {
+  margin-top: var(--odstep);
+}
+.so > .wz-karta > .wz-tresc > *,
+.so > .wz-karta form > * {
+  min-width: 0;
+}
+@media (min-width: 601px) {
+  .wrap:has(> .so) {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    grid-template-areas: "glowa scena" "karta karta" "stopka stopka";
+    gap: 12px 24px;
+  }
+  .so-glowa {
+    align-self: center;
+  }
+  .so > #socz {
+    --r: 48px;
+    padding: 20px;
+  }
+  .so-stopka {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 48px;
+    margin-top: 36px;
+  }
+}
+@media (min-width: 1240px) {
+  .so {
+    --odstep: 12px;
+    --segment: 48px;
+  }
+  .wrap:has(> .so) {
+    grid-template-columns: minmax(0, 1fr) 712px;
+    grid-template-areas: "glowa karta" "scena karta" "stopka karta" ". karta";
+    /* lewa kolumna ma stałe wysokości: stoi w miejscu, gdy karta rośnie (cylinder, rezerwacja, pytanie) */
+    grid-template-rows: auto 252px auto 1fr;
+    gap: 14px 56px;
+  }
+  .so-glowa {
+    align-self: start;
+  }
+  /* tytuł w dwóch wierszach także w wąskiej kolumnie */
+  .so-glowa .wz-h {
+    font-size: clamp(48px, (90vw - 768px) * 0.145, 64px);
+  }
+  .so-glowa > div {
+    display: block;
+    margin-top: 18px;
+  }
+  .so-glowa .lead {
+    font-size: calc(20px * var(--tekst));
+    line-height: 1.45;
+    min-height: 4.35em;
+  }
+  .so-glowa .wz-uwaga {
+    margin-top: 6px;
+  }
+  .so-glowa .wz-link {
+    margin-top: 0;
+  }
+  .so > #socz {
+    --r: 58px;
+    padding: 28px;
+  }
+  .so-stopka {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0;
+  }
+  .so-wstep {
+    display: none;
+  }
+}
+@media (min-width: 1240px) and (min-height: 960px) {
+  .so {
+    --odstep: 14px;
+    --segment: 54px;
+  }
+  .wrap:has(> .so) {
+    grid-template-rows: auto 305px auto 1fr;
+  }
+  .so-glowa .wz-h {
+    font-size: clamp(48px, (90vw - 768px) * 0.145, 72px);
+  }
+  .so-glowa .lead {
+    font-size: calc(22px * var(--tekst));
+  }
+  .so > #socz {
+    --r: 64px;
+    padding: 31px;
+  }
+}
+
+/* niskie okno: ciaśniejszy rytm, żeby przycisk z ceną stał nad dolnym paskiem */
+@media (min-width: 1240px) and (max-height: 799px) {
+  .so {
+    --odstep: 8px;
+    --segment: 44px;
+  }
+  .wrap:has(> .so) {
+    grid-template-rows: auto 180px auto 1fr;
+  }
+  .so > #socz {
+    --r: 48px;
+    padding: 20px;
+  }
+}
+@media (min-width: 601px) and (max-width: 1239px) and (max-height: 859px) {
+  .wrap:has(> .so) {
+    row-gap: 8px;
+  }
+  .so-glowa .wz-h {
+    font-size: clamp(40px, 5.2vw, 52px);
+  }
+  .so .so-scena {
+    height: 98px;
+  }
+  .so > #socz {
+    padding: 16px;
+    --r: 44px;
+  }
+}
+
+/* ---------- segmenty: wszystkie wybory w karcie mają ten sam kształt ---------- */
+.so .so-seg {
+  display: flex;
+  width: 100%;
+  --r: 33px;
+}
+.so .so-seg button {
+  flex: 1 1 auto;
+  min-width: 0;
+  /* większy tekst (aA): segmenty to przyciski z długimi nazwami w jednym rzędzie, więc rosną o połowę mniej */
+  font-size: calc(16px * (1 + (var(--tekst) - 1) * 0.5));
+  min-height: var(--segment);
+  padding: 0 10px;
+  border-radius: 27px;
+  touch-action: manipulation;
+}
+.so .so-seg .blob {
+  bottom: auto;
+  border-radius: 27px;
+}
+@media (max-width: 600px) {
+  .so .so-seg {
+    --r: 30px;
+  }
+  .so .so-seg button,
+  .so .so-seg .blob {
+    border-radius: 24px;
+  }
+  .so .so-seg button {
+    font-size: calc(15px * (1 + (var(--tekst) - 1) * 0.5));
+    padding: 0 6px;
+  }
+  /* dwie równe kolumny: firmy, wady i cztery zapasy */
+  .so .so-seg-firmy,
+  .so .so-seg-cele,
+  .so .so-seg-zapas[data-ile="4"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 4px;
+  }
+}
+
+/* większy tekst (aA): jednowyrazowe nazwy (Krótkowzroczność, Dwutygodniowe) na wąskim telefonie nie zmieszczą się
+   w segmencie, więc tu przyciski segmentów zostają w zwykłym rozmiarze */
+@media (max-width: 460px) {
+  .so .so-seg button {
+    font-size: 15px;
+  }
+}
+/* tablet w pionie: cztery wady w jednym rzędzie */
+@media (min-width: 601px) and (max-width: 780px) {
+  .so .so-seg button {
+    font-size: 16px;
+  }
+}
+@media (max-width: 379px) {
+  .so .so-seg-okresy button {
+    font-size: 14px;
+    padding: 0 3px;
+  }
+}
+/* wysokie okno: wszystko o stopień większe */
+@media (min-width: 1240px) and (min-height: 1000px) {
+  .so {
+    --odstep: 16px;
+    --segment: 58px;
+  }
+  .wrap:has(> .so) {
+    grid-template-rows: auto 331px auto 1fr;
+  }
+  .so .so-seg {
+    --r: 35px;
+  }
+  .so .so-seg button,
+  .so .so-seg .blob {
+    border-radius: 29px;
+  }
+  .so .so-seg button {
+    font-size: calc(17px * (1 + (var(--tekst) - 1) * 0.5));
+  }
+  .so > #socz {
+    --r: 65px;
+    padding: 30px;
+  }
+  .so-razem p {
+    font-size: calc(16px * var(--tekst));
+  }
+}
+
+/* logo producenta: maska w kolorze tekstu segmentu */
+.so-logo {
+  --znak: 17px;
+  width: calc(var(--znak) * var(--h) * var(--pro));
+  height: calc(var(--znak) * var(--h));
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--plik) center / contain no-repeat;
+  mask: var(--plik) center / contain no-repeat;
+}
+/* w pliku plus jest półprzezroczysty: trzy warstwy maski dają jeden równy kolor */
+.so-logo[data-firma="bausch"] {
+  -webkit-mask-image: var(--plik), var(--plik), var(--plik);
+  mask-image: var(--plik), var(--plik), var(--plik);
+  mask-composite: add;
+}
+.so-logo-n {
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .so-logo {
+    --znak: 16px;
+  }
+}
+
+/* ---------- lupa w rzędzie firm i lista soczewek ---------- */
+.so-firmy {
+  z-index: 5 !important;
+}
+.so .so-seg .so-lupka {
+  gap: 9px;
+  color: var(--tusz);
+}
+.so-firmy .so-seg {
+  transition: opacity 0.35s var(--out);
+}
+.so-firmy[data-szuka] .so-seg {
+  opacity: 0;
+}
+.so-lupka .ikona {
+  width: 20px;
+  height: 20px;
+}
+@media (min-width: 601px) {
+  .so .so-seg .so-lupka {
+    flex: 0 0 var(--segment);
+    padding: 0;
+  }
+  .so-lupka > span {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .so .so-seg button:hover {
+    color: var(--tusz);
+  }
+}
+.so-szukaj {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 6;
+}
+.so-szukaj-pole {
+  display: flex;
+  align-items: center;
+  height: calc(var(--segment) + 12px);
+  padding-left: 20px;
+  border-radius: 33px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--tusz);
+}
+.so-szukaj-pole > .ikona {
+  width: 20px;
+  height: 20px;
+}
+.so-szukaj-pole input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: calc(17px * var(--tekst));
+  font-weight: 500;
+}
+.so-szukaj-pole input::placeholder {
+  color: var(--color-pole-podpowiedz);
+  font-weight: 400;
+  opacity: 1;
+}
+.so-x {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin-right: 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.so-x .ikona {
+  width: 18px;
+  height: 18px;
+}
+.so-lista {
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 30px;
+  background: #fdfcfb;
+  box-shadow:
+    0 0 0 1px rgb(22 21 20 / 0.09),
+    0 24px 60px rgb(22 21 20 / 0.2);
+  transform-origin: 50% 0;
+}
+@supports (corner-shape: squircle) {
+  .so-lista {
+    corner-shape: squircle;
+    border-radius: 46px;
+  }
+}
+.so-lista ul {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 336px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 22px;
+  scrollbar-width: thin;
+}
+.so-lista li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 18px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border-radius: 22px;
+  cursor: pointer;
+}
+.so-lista li b {
+  font-weight: 600;
+  font-size: calc(16px * var(--tekst));
+  line-height: 1.3;
+}
+.so-lista li small {
+  grid-row: 2;
+  font-size: calc(14px * var(--tekst));
+  line-height: 1.35;
+  color: var(--cicho);
+}
+.so-lista li span {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  font-size: calc(15px * var(--tekst));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .so-lista li small {
+    grid-column: 1 / -1;
+  }
+  .so-lista li span {
+    grid-row: 1;
+    align-self: start;
+    line-height: 1.4;
+  }
+}
+.so-lista li[aria-selected="true"] {
+  background: rgb(22 21 20 / 0.065);
+}
+.so-lista li[data-teraz] b::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 9px;
+  border-radius: 50%;
+  background: var(--zielen);
+  vertical-align: 0.12em;
+}
+.so-dopytaj {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 16px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 16px;
+  text-align: left;
+  font-size: calc(15px * var(--tekst));
+  border-radius: 22px;
+}
+.so-dopytaj b {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.so-dopytaj .ikona {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.5s var(--out);
+}
+@media (hover: hover) {
+  .so-dopytaj:hover {
+    background: rgb(22 21 20 / 0.045);
+  }
+  .so-dopytaj:hover .ikona {
+    transform: translateX(3px);
+  }
+  .so-x:hover {
+    background: rgb(22 21 20 / 0.07);
+  }
+}
+
+/* połączenie na zamówienie: jedna cicha linijka */
+.so .so-nazwa .so-uwaga {
+  margin-top: 10px;
+}
+.so-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+  padding-block: 10px;
+  margin-block: -10px;
+}
+
+/* ---------- nazwa soczewek i moce obu oczu ---------- */
+.so-oczy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-block: 4px;
+}
+.so-nazwa {
+  min-width: 0;
+  padding-inline: 6px;
+}
+.so-oczy > .so-nazwa {
+  grid-column: 1 / -1;
+  padding-block: 4px 6px;
+}
+.so-nazwa h3 {
+  font-family: var(--serif);
+  font-weight: 340;
+  font-size: 34px;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.so-nazwa h3[data-dluga] {
+  font-size: 25px;
+  line-height: 1.1;
+}
+.so-nazwa p {
+  margin: 6px 0 0;
+  line-height: 1.4;
+}
+.so-oczy > .so-nazwa > p {
+  text-wrap: balance;
+}
+.so-oczy > .so-nazwa > h3 {
+  animation: so-wejdz 0.55s var(--out) backwards;
+}
+.so-bc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 10px;
+}
+.so .so-bc .so-seg {
+  width: auto;
+}
+.so .so-bc .so-seg button {
+  padding: 0 16px;
+  min-height: 38px;
+}
+.so-oczy .wz-oko,
+.so-pytanie .wz-oko {
+  --r: 30px;
+  padding: 14px 12px;
+}
+.so .so-oko {
+  display: grid;
+  align-content: center;
+}
+.so .wz-oko output {
+  font-size: clamp(42px, 12vw, 50px);
+}
+.so .wz-oko > div {
+  margin-top: 4px;
+}
+.so .so-kroki button {
+  width: 48px;
+  height: 48px;
+}
+.so .so-pytanie .wz-moc {
+  margin-top: 0;
+  gap: 10px;
+}
+@media (min-width: 601px) {
+  .so-oczy {
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    margin-block: 6px;
+  }
+  .so-oczy > .so-nazwa {
+    grid-column: auto;
+    align-self: center;
+    padding: 0 0 0 6px;
+  }
+  .so-oczy > .so-nazwa h3[data-dluga] {
+    font-size: 24px;
+  }
+  .so .wz-oko output {
+    font-size: 54px;
+  }
+  .so .so-kroki button {
+    width: 44px;
+    height: 44px;
+  }
+  .so-bc {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+  }
+}
+@media (min-width: 1240px) {
+  .so .so-kroki button {
+    width: 48px;
+    height: 48px;
+  }
+}
+@media (min-width: 1240px) and (min-height: 960px) {
+  .so-oczy {
+    margin-block: 10px;
+  }
+  .so-oczy .wz-oko {
+    padding-block: 22px 20px;
+  }
+  .so .wz-oko output {
+    font-size: 62px;
+  }
+  .so .so-kroki {
+    margin-top: 12px;
+  }
+  .so .so-kroki button {
+    width: 52px;
+    height: 52px;
+  }
+}
+/* średnie okno: cylinder i oś mieszczą się razem z przyciskiem na jednym ekranie */
+@media (min-width: 601px) and (max-width: 1239px) and (max-height: 960px) {
+  .so {
+    --odstep: 8px;
+  }
+  #socz .so-oczy .wz-oko {
+    padding: 12px;
+  }
+  #socz .wz-oko output {
+    font-size: 50px;
+  }
+  #socz .so-oko > .so-wybory {
+    margin-top: 9px;
+  }
+}
+@media (min-width: 721px) and (max-width: 1239px) and (max-height: 960px) {
+  #socz .so-wybor .lw-pole {
+    height: 48px;
+    padding-top: 18px;
+  }
+  #socz .so-wybor .lw-podpis {
+    top: 6px;
+  }
+}
+/* niskie okno: niższe kafle oczu i pola pytania */
+@media (min-width: 1240px) and (max-height: 799px), (min-width: 601px) and (max-width: 1239px) and (max-height: 859px) {
+  #socz .so-oczy {
+    margin-block: 2px;
+  }
+  #socz .so-oczy .wz-oko {
+    padding: 10px 12px;
+  }
+  #socz .wz-oko output {
+    font-size: 46px;
+  }
+  #socz .so-kroki button {
+    width: 44px;
+    height: 44px;
+  }
+  #socz .so-razem {
+    margin-top: 2px;
+  }
+  #socz .so-dane,
+  #socz .so-pytanie {
+    gap: 12px;
+  }
+  #socz .so-pytanie > .so-nazwa {
+    padding-top: 4px;
+  }
+  #socz .so-pytanie h3 {
+    font-size: 28px;
+  }
+  #socz .so-pytanie textarea {
+    min-height: 72px;
+    height: 72px;
+    padding-block: 10px;
+  }
+  .so .wz-et {
+    margin-bottom: 6px;
+  }
+}
+/* okno średnie (846x897): dół karty ma oddech nad dolnym paskiem */
+@media (min-width: 601px) and (max-width: 1239px) and (min-height: 860px) and (max-height: 960px) {
+  .so .so-scena {
+    height: 114px;
+  }
+}
+/* szerokie i niskie okno: dolny pasek stoi przy lewym brzegu karty, więc przycisk formularza staje po prawej jak ten z ceną */
+@media (min-width: 1240px) and (max-height: 799px) {
+  .so #socz form > .wz-akcja {
+    justify-self: end;
+    width: auto;
+    min-width: 300px;
+  }
+}
+/* lista mocy otwiera się po kliknięciu w liczbę */
+.so-licznik {
+  position: relative;
+  display: block;
+  border-radius: 24px;
+}
+.so-licznik > .lw {
+  border-radius: inherit;
+}
+/* cylinder i oś albo dodatek: pojawiają się tylko przy soczewkach, które ich potrzebują */
+.so .so-oko > .so-wybory {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+  text-align: left;
+  animation: so-wejdz 0.6s var(--out) 0.08s backwards;
+}
+.so .so-oko > .so-wybory.jeden {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* telefon i wąska karta: oś pod cylindrem, nazwa z lewej, wartość z prawej, więc nic się nie ucina */
+@media (max-width: 720px) {
+  .so .so-oko {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .so .so-oko > .so-wybory:not(.jeden) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 390px) and (max-width: 720px) {
+  .so-wybory:not(.jeden) .lw-podpis {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .so-wybory:not(.jeden) .lw-pole {
+    height: 44px;
+    padding: 0 28px 0 12px;
+    text-align: right;
+  }
+  .so-wybory:not(.jeden) .lw-strzalka {
+    bottom: 20px;
+  }
+  /* liczby na liście stoją pod liczbą w polu */
+  .so-lw-prawa .lw-okno ul {
+    grid-template-columns: 1fr max-content;
+  }
+  .so-lw-prawa .lw-okno li {
+    padding-right: 28px;
+  }
+  .so-lw-prawa li span {
+    grid-column: 2;
+  }
+}
+/* węższy telefon: nazwa nad wartością, bo obok siebie nachodziły na siebie */
+@media (max-width: 389px) {
+  .so-wybor > .lw-pole {
+    padding-right: 18px;
+  }
+  .so-wybor .lw-strzalka,
+  .so-lw .lw-okno li[aria-selected="true"]::after {
+    right: 10px;
+  }
+  .so-wybory.jeden .lw-pole {
+    font-size: calc(15px * var(--tekst));
+  }
+}
+@media (max-width: 374px) {
+  .so-wybory.jeden .lw-pole {
+    font-size: calc(14px * var(--tekst));
+    letter-spacing: -0.01em;
+  }
+}
+@media (max-width: 359px) {
+  .so .so-oko {
+    padding-inline: 8px;
+  }
+  .so .so-kroki button {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+/* ---------- podsumowanie i przycisk ---------- */
+.so-razem {
+  display: grid;
+  gap: 14px;
+  margin-top: 6px;
+}
+.so-razem p {
+  margin: 0;
+  padding-inline: 6px;
+}
+.so-razem b {
+  font-weight: 600;
+}
+.so #socz .wz-akcja {
+  margin-top: 0;
+}
+.so-drobne {
+  margin: 2px 6px 0;
+  font-size: calc(14px * var(--tekst));
+  line-height: 1.45;
+}
+@media (min-width: 601px) {
+  .so-razem {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 20px;
+  }
+  .so #socz .so-razem .wz-akcja {
+    width: auto;
+  }
+}
+
+/* ---------- rezerwacja i pytanie ---------- */
+.so-dane,
+.so-pytanie {
+  container-type: inline-size;
+  display: grid;
+  gap: 18px;
+}
+.so #socz .wz-krok {
+  margin-top: 4px;
+}
+/* dopisek pod wyborem salonu to nie etykieta */
+.so .wz-krok > p.wz-socz-stan {
+  margin: 10px 0 0;
+  font-weight: 400;
+}
+.so .wz-termin p + p {
+  margin-top: 4px;
+}
+.so .so-pytanie textarea {
+  min-height: 92px;
+  height: 92px;
+}
+.so-pytanie > .so-nazwa {
+  padding: 10px 0 0;
+}
+.so-para {
+  display: grid;
+  gap: 18px;
+  align-items: center;
+}
+@container (min-width: 560px) {
+  .so-para {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+.so-przyp {
+  line-height: 1.35;
+}
+.so-przyp-w {
+  display: grid;
+  gap: 12px;
+}
+.so-przyp-w p {
+  margin: 0;
+}
+.so-zgody {
+  display: grid;
+  gap: 10px;
+}
+.so-zgody > p {
+  margin: -4px 0 0 42px;
+}
+.so .wz-blad-ogolny {
+  margin: 0;
+}
+.so .wz-blad-ogolny:empty {
+  display: none;
+}
+.so-zapisane {
+  font-weight: 500;
+}
+.so .wz-ok {
+  padding: 14px 10px;
+}
+.so-wejdz {
+  animation: so-wejdz 0.6s var(--out) backwards;
+  /* bez osobnej warstwy Chrome nie maluje przycięcia (clip-path) pól dołożonych w trakcie */
+  isolation: isolate;
+}
+@keyframes so-wejdz {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(5px);
+  }
+}
+
+/* ---------- wstęp pod kartą i podgląd ostrości ---------- */
+.so-wstep .lead {
+  font-size: calc(19px * var(--tekst));
+}
+.so-wstep .maly {
+  margin-top: 8px;
+}
+.so-podglad {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+}
+.so-podglad .wz-pokaz {
+  --r: 30px;
+  margin-top: 0;
+  height: 92px;
+}
+.so-podglad .wz-pokaz b {
+  font-size: 88px;
+}
+/* wąska kolumna: kafel nad przełącznikiem, żeby zmieściły się obie litery (prawe i lewe oko) */
+@media (max-width: 1023px) {
+  .so-podglad {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+/* ---------- pudełko 3D: stoi wolno obok karty, bez własnego kafla ---------- */
+.so-scena {
+  position: relative;
+  container-type: size;
+  height: 128px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.so-scena:active {
+  cursor: grabbing;
+}
+@media (min-width: 601px) {
+  .so-scena {
+    height: 126px;
+  }
+}
+@media (min-width: 1240px) {
+  .so-scena {
+    height: 100%;
+  }
+}
+/* --u: piksel pudełka, --pol: połowa jego szerokości na ekranie (przód i bok przy obrocie spoczynkowym) */
+.so-scena > * {
+  --u: calc(min(0.19cqi, 0.43cqh) * var(--skala, 1));
+  --pol: calc((var(--W) * 0.4455 + var(--D) * 0.227) * var(--u));
+}
+/* wąsko: pudełko przy prawym brzegu karty, tuż obok jeden blok, liczba sztuk i pod nią podpis */
+.so-opis {
+  position: absolute;
+  inset: 0 calc(2 * var(--pol) + 30px) 0 auto;
+  z-index: 3;
+  width: 128px;
+  display: grid;
+  align-content: center;
+  justify-items: end;
+  gap: 12px;
+  text-align: right;
+  pointer-events: none;
+}
+.so-scena:has(.so-foto) .so-opis {
+  right: 214px;
+}
+.so-ile {
+  font-size: 34px;
+  line-height: 0.8;
+  /* pytanie o inne nie ma liczby sztuk: podpis stoi wtedy w tym samym miejscu */
+  min-height: 0.8em;
+}
+.so-podpis {
+  margin: 0;
+  font-size: calc(14px * var(--tekst));
+  line-height: 1.3;
+  color: var(--cicho);
+}
+@media (max-width: 600px) {
+  .so-opis {
+    inset: 0 auto 0 0;
+    justify-items: start;
+    text-align: left;
+  }
+}
+.so-obroc {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -13px -7px -13px -13px;
+  vertical-align: middle;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  color: var(--tusz);
+  pointer-events: auto;
+  transition: transform 0.5s var(--out);
+}
+.so-obroc .ikona {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.8s var(--out);
+}
+.so-obroc:active {
+  transform: scale(0.9);
+}
+@media (hover: hover) {
+  .so-obroc:hover .ikona {
+    transform: rotate(-60deg);
+  }
+}
+.so-foto {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 190px;
+  height: 100%;
+  object-fit: contain;
+}
+.so-3d {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc(2 * var(--pol) + 8px);
+  display: grid;
+  place-items: center;
+  perspective: 1300px;
+  perspective-origin: 50% 36%;
+}
+@media (min-width: 1240px) {
+  .so-scena > * {
+    --u: calc(min(1.42px, 0.2cqi, 0.355cqh) * var(--skala, 1));
+  }
+  .so-scena .so-opis {
+    display: contents;
+  }
+  /* liczba stoi przy górnym rogu pudełka, w stałym odstępie */
+  .so-ile {
+    position: absolute;
+    right: calc(50% + var(--pol) + 22px);
+    top: 14px;
+    z-index: 2;
+    font-size: clamp(34px, 15cqh, 50px);
+    pointer-events: none;
+  }
+  .so-scena:has(.so-foto) .so-ile {
+    right: auto;
+    left: 0;
+  }
+  .so-podpis {
+    position: absolute;
+    inset: auto 0 -8px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    pointer-events: none;
+  }
+  .so-obroc {
+    margin: 0 0 0 -12px;
+  }
+  .so-foto {
+    inset: 0 0 34px;
+    width: 100%;
+    height: calc(100% - 34px);
+  }
+  .so-3d {
+    inset: 0 0 44px;
+    width: auto;
+  }
+}
+/* dotyk: pudełko maluje się po reszcie karty, inaczej wszystko pod nim (cały dół strony) dostaje własną warstwę */
+@media (pointer: coarse) {
+  .so-scena {
+    position: relative;
+    z-index: 1;
+  }
+}
+.so-bryla {
+  position: relative;
+  width: calc(var(--W) * var(--u));
+  height: calc(var(--H) * var(--u));
+  margin-top: -4px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.so-cien {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + (var(--H) * 0.5 + 16) * var(--u) - 2px);
+  width: calc((var(--W) + var(--D) * 0.5) * var(--u) * 1.1);
+  height: calc(46 * var(--u));
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(22 21 20 / 0.4), rgb(22 21 20 / 0.16) 46%, transparent);
+}
+/* ściana stoi środkiem w środku bryły i odjeżdża na swoje miejsce (--o = połowa wymiaru w głąb) */
+.so-sciana {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  margin-left: calc(var(--w) * var(--u) / -2);
+  margin-top: calc(var(--h) * var(--u) / -2);
+  backface-visibility: hidden;
+  overflow: hidden;
+  border-radius: calc(2 * var(--u));
+  background: #faf9f7;
+  box-shadow: inset 0 0 0 1px rgb(22 21 20 / 0.07);
+  color: #1d1c1a;
+  --o: calc(var(--D) * var(--u) / 2);
+}
+.so-sciana[data-s="przod"],
+.so-sciana[data-s="tyl"] {
+  --w: var(--W);
+  --h: var(--H);
+}
+.so-sciana[data-s="prawa"],
+.so-sciana[data-s="lewa"] {
+  --w: var(--D);
+  --h: var(--H);
+  --o: calc(var(--W) * var(--u) / 2);
+  background: var(--ciemna);
+  color: #fff;
+}
+.so-sciana[data-s="gora"],
+.so-sciana[data-s="dol"] {
+  --w: var(--W);
+  --h: var(--D);
+  --o: calc(var(--H) * var(--u) / 2);
+  background: var(--barwa);
+  color: #fff;
+}
+.so-sciana[data-s="dol"] {
+  background: var(--ciemna);
+}
+.so-sciana[data-s="przod"] {
+  transform: translateZ(var(--o));
+}
+.so-sciana[data-s="tyl"] {
+  transform: rotateY(180deg) translateZ(var(--o));
+}
+.so-sciana[data-s="prawa"] {
+  transform: rotateY(90deg) translateZ(var(--o));
+}
+.so-sciana[data-s="lewa"] {
+  transform: rotateY(-90deg) translateZ(var(--o));
+}
+.so-sciana[data-s="gora"] {
+  transform: rotateX(90deg) translateZ(var(--o));
+}
+.so-sciana[data-s="dol"] {
+  transform: rotateX(-90deg) translateZ(var(--o));
+}
+.so-cieniuj {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #14120f;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* przód: duża soczewka w barwie firmy, nazwa i biała nalepka z mocami */
+.so-krag {
+  position: absolute;
+  right: calc(-78 * var(--u));
+  bottom: calc(-74 * var(--u));
+  width: calc(256 * var(--u));
+  height: calc(256 * var(--u));
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 33% 25%, rgb(255 255 255 / 0.92), transparent 26%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--barwa) 18%, transparent) 30%, color-mix(in srgb, var(--barwa) 62%, transparent) 70%);
+  box-shadow: inset 0 0 0 calc(1.4 * var(--u)) color-mix(in srgb, var(--barwa) 70%, transparent);
+}
+.so-f-firma,
+.so-f-nazwa,
+.so-f-opis,
+.so-f-tyl {
+  position: absolute;
+  left: calc(20 * var(--u));
+  z-index: 1;
+}
+.so-f-firma {
+  top: calc(17 * var(--u));
+  font-size: calc(12.5 * var(--u));
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--ciemna);
+}
+.so-f-nazwa {
+  top: calc(36 * var(--u));
+  width: calc((var(--W) - 60) * var(--u));
+  font-family: var(--serif);
+  font-size: calc(33 * var(--u));
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+.so-f-nazwa[data-dluga] {
+  font-size: calc(25 * var(--u));
+}
+.so-f-opis {
+  bottom: calc(17 * var(--u));
+  font-size: calc(11.5 * var(--u));
+  line-height: 1.35;
+  font-weight: 500;
+}
+.so-f-tyl {
+  bottom: calc(20 * var(--u));
+  width: calc(170 * var(--u));
+  font-size: calc(12.5 * var(--u));
+  line-height: 1.4;
+  font-weight: 500;
+}
+.so-nalepka {
+  position: absolute;
+  right: calc(16 * var(--u));
+  bottom: calc(16 * var(--u));
+  z-index: 1;
+  display: grid;
+  gap: calc(2 * var(--u));
+  min-width: calc(112 * var(--u));
+  padding: calc(9 * var(--u)) calc(12 * var(--u));
+  background: #fff;
+  border-radius: calc(5 * var(--u));
+  box-shadow: 0 0 0 1px rgb(22 21 20 / 0.08);
+  font-size: calc(13 * var(--u));
+  line-height: 1.25;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.so-nalepka em {
+  display: inline-block;
+  width: 1.1em;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--cicho);
+}
+.so-nalepka-d {
+  margin-top: calc(2 * var(--u));
+  font-size: calc(9.5 * var(--u));
+  font-weight: 500;
+  color: var(--cicho);
+}
+.so-f-nazwa > span > span {
+  white-space: nowrap;
+}
+.so-f-bok {
+  position: absolute;
+  inset: calc(16 * var(--u)) calc(12 * var(--u));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.so-f-bok b {
+  font-size: calc(40 * var(--u));
+  line-height: 0.9;
+}
+.so-f-bok span {
+  font-size: calc(10 * var(--u));
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .so-obroc,
+  .so-obroc .ikona,
+  .so-dopytaj .ikona,
+  .so-firmy .so-seg {
+    transition: none;
+  }
+  .so-wejdz,
+  .so .so-oko > .so-wybory,
+  .so-oczy > .so-nazwa > h3 {
+    animation: none;
+  }
+}
+
+#socz[data-widok="wybor"] {
+  --segment: 36px;
+  --odstep: 8px;
+}
+#socz .so-tytul {
+  margin: 0 8px;
+  font: 600 calc(14px * var(--tekst))/1.3 var(--font-tekst);
+  color: var(--color-grafit);
+}
+#socz > .so-tytul { margin-bottom: 7px; }
+#socz .wz-tresc > .so-tytul, #socz .so-oczy {
+  border-top: 1px solid var(--color-linia);
+  padding-top: 10px;
+}
+#socz[data-widok="wybor"] .so-seg button {
+  font-size: calc(14px * var(--tekst));
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+@media (pointer: coarse) {
+  #socz[data-widok="wybor"] { --segment: 44px; }
+}
+@media (max-width: 430px) {
+  #socz[data-widok="wybor"] .so-seg button { font-size: calc(13px * (1 + (var(--tekst) - 1) * .5)); padding-inline: 3px; }
+}
+.so-foto { mix-blend-mode: multiply; }

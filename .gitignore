@@ -1,0 +1,28 @@
+# zależności
+/node_modules
+/.pnp
+.pnp.*
+
+# testy
+/coverage
+
+# next.js
+/.next/
+/.next-*/
+/out/
+/build
+
+# dziennik serwera i dane w trakcie działania (magazyn JSON, sesje, zdarzenia)
+/.logi/
+/dane/
+
+# sekrety: wszystkie leżą w F:\OKULISTA\.env, tutaj nie ma ich być wcale
+.env*
+
+# różne
+.DS_Store
+*.pem
+npm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
+.vercel

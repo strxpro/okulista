@@ -1,0 +1,115 @@
+/* Zakładka Newsletter w panelu (zmienne i klasy wspólne z panel.css) */
+.pn-nl-cz {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+.pn-nl-cz h4 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 17px;
+  font-weight: 650;
+}
+.pn-nl-cz h4 small {
+  color: var(--pn-cicho);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.pn-nl-l {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pn-nl-w {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 158px;
+  align-items: center;
+  gap: 10px 18px;
+  min-height: 68px;
+  padding: 12px 14px 12px 20px;
+  border-radius: 22px;
+  corner-shape: squircle;
+  background: var(--pn-karta);
+  box-shadow: var(--pn-karta-cien);
+}
+.pn-nl-w.przyp {
+  grid-template-columns: minmax(0, 1fr) 104px 104px 104px;
+}
+.pn-nl-w.przyp .pn-stan-z {
+  justify-self: end;
+}
+.pn-nl-g {
+  min-width: 0;
+}
+.pn-nl-g b,
+.pn-nl-g small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pn-nl-g b {
+  font-weight: 640;
+}
+.pn-nl-g small,
+.pn-nl-d small {
+  color: var(--pn-cicho);
+  font-size: 13px;
+}
+.pn-nl-d small {
+  display: block;
+  font-size: 12px;
+}
+.pn-nl-d {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.pn-nl-t {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pn-nl-t i {
+  font-style: normal;
+  font-size: 13px;
+  line-height: 1.3;
+  padding: 5px 11px;
+  border-radius: 12px;
+  background: var(--pn-seg-tlo);
+}
+.pn-nl-k {
+  justify-self: end;
+  white-space: nowrap;
+}
+@media (max-width: 1080px) {
+  .pn-nl-w:not(.przyp) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .pn-nl-w:not(.przyp) .pn-nl-t {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 700px) {
+  .pn-nl-w,
+  .pn-nl-w:not(.przyp) {
+    padding: 14px 16px;
+  }
+  .pn-nl-w:not(.przyp) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pn-nl-w:not(.przyp) .pn-nl-t {
+    grid-row: auto;
+  }
+  .pn-nl-k {
+    justify-self: start;
+  }
+  .pn-nl-w.przyp {
+    grid-template-columns: 1fr 1fr auto;
+  }
+  .pn-nl-w.przyp .pn-nl-g {
+    grid-column: 1 / -1;
+  }
+}

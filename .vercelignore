@@ -1,0 +1,35 @@
+# Co NIE jedzie na Vercel przy "vercel deploy" (Vercel buduje w chmurze: npm install + npm run build).
+# Zostaje: src/, public/ (zdjęcia strony), package.json, package-lock.json, next.config.ts, tsconfig.json, eslint.config.mjs, vercel.json.
+
+# UWAGA: wzorzec bez "/" na początku pasuje na każdym poziomie (np. "dane" wycięłoby też src/dane = seed).
+# Foldery tylko z katalogu głównego zawsze z "/" na początku.
+
+# zależności i wyniki builda (Vercel robi je sam)
+node_modules
+/.next
+/.next-*
+/out
+/build
+/coverage
+*.tsbuildinfo
+/next-env.d.ts
+
+# sekrety: nigdy nie wysyłamy (klucze wkleja właściciel w ustawieniach projektu na vercel.com)
+.env
+.env*
+*.pem
+
+# lokalne dane demo (seed w src/dane ZOSTAJE), dzienniki, git, ustawienia Vercel CLI
+/dane
+/.logi
+.git
+/.vercel
+*.log
+
+# skrypty tylko do pracy na komputerze
+/uruchom.ps1
+/wyslij-demo.cmd
+/scripts
+/scratch
+/tmp
+/temp

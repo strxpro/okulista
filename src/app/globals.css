@@ -1,0 +1,808 @@
+/*
+ * System wyglądu strony Optyka Dobner. Źródło prawdy: rozpiska (F:\OKULISTA\rozpiska\style.css, litery.css).
+ * Klasy szkła, przycisków, zakładek i przełączników mają te same nazwy co w rozpisce (.glass, .btn, .tabs, .sw, .sq),
+ * więc CSS z rozpiski przenosi się do funkcji prawie bez zmian. Właściciel pliku: architekt (ARCH.md).
+ * Funkcje NIE dopisują tu swoich stylów: każda ma własny plik CSS w swoim folderze, z własnym przedrostkiem klas.
+ */
+@import "tailwindcss";
+
+/* static: wszystkie tokeny trafiają do :root, także te używane tylko z JS albo w CSS funkcji */
+@theme static {
+  /* paleta ze ściany salonu */
+  --color-tynk: #e5e4e1;
+  --color-kartka: #f5f4f1;
+  --color-beton: #8c8a85;
+  --color-grafit: #343434;
+  --color-tusz: #161514;
+  --color-cicho: #55534d;
+  --color-linia: rgb(22 21 20 / 0.16);
+  --color-zielen: #0e9f55;
+  --color-czerwien: #d5281e;
+  --color-cytryna: #f2c200;
+  --color-fokus: #1f6feb;
+  /* pola formularzy: przyciemnione tło i wyraźny brzeg (3:1) na każdym jasnym tle, podpowiedź w kontraście AA */
+  --color-pole: rgb(22 21 20 / 0.075);
+  --color-pole-brzeg: rgb(22 21 20 / 0.58);
+  --color-pole-podpowiedz: #55534d;
+  --color-tecza-pomarancz: #ff9a3d;
+  --color-tecza-blekit: #3f8cff;
+
+  /* kroje: zmienne --font-* ustawia next/font (src/app/fonty.ts, pliki w src/fonts) w layoutach. Kolejność jak w jednej
+     rodzinie Google: polskie litery (--font-*-pl, muszą stać przed właściwym krojem), latin, latin-ext, vietnamese
+     (i cyrillic-ext Hankena), potem rodzina zapasowa z metrykami kroju (reguły @font-face niżej) */
+  --font-szeryf:
+    var(--font-fraunces-pl), var(--font-fraunces), var(--font-fraunces-ext), var(--font-fraunces-wiet), "Fraunces Fallback", "Iowan Old Style",
+    "Palatino Linotype", Georgia, serif;
+  --font-tekst:
+    var(--font-hanken-pl), var(--font-hanken), var(--font-hanken-ext), var(--font-hanken-wiet), var(--font-hanken-cyr), "Hanken Grotesk Fallback",
+    system-ui, sans-serif;
+  --font-tablica: var(--font-dobner), "Arial Black", sans-serif;
+
+  /* krzywe: tylko własne. expo = szybki start i długie, miękkie lądowanie; rampa = szybko, prawie stop, szybko */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-rampa: cubic-bezier(0.8, 0, 0.14, 1);
+  --ease-wejscie: cubic-bezier(0.7, 0, 0.84, 0);
+
+  /* promienie narożników (squircle liczy kształt, tu tylko wartości) */
+  --radius-maly: 18px;
+  --radius-pole: 24px;
+  --radius-szklo: 30px;
+  --radius-pigulka: 31px;
+  --radius-karta: 40px;
+  --radius-blok: 44px;
+  --radius-panel: 48px;
+}
+
+/* zastępcze kroje na czas pobierania (font-display: swap): Times New Roman i Arial dociągnięte do metryk Fraunces
+   i Hanken Grotesk, żeby podmiana nie przesuwała tekstu. Wartości 1:1 z next/font/google (adjustFontFallback). */
+@font-face {
+  font-family: "Fraunces Fallback";
+  src: local("Times New Roman");
+  ascent-override: 84.71%;
+  descent-override: 22.09%;
+  line-gap-override: 0%;
+  size-adjust: 115.45%;
+}
+@font-face {
+  font-family: "Hanken Grotesk Fallback";
+  src: local("Arial");
+  ascent-override: 99.07%;
+  descent-override: 30.02%;
+  line-gap-override: 0%;
+  size-adjust: 100.94%;
+}
+
+@theme inline {
+  --spacing-margines: var(--margines);
+  --spacing-przerwa: var(--przerwa);
+
+  /* zgodność z komponentami w stylu shadcn (bg-background, text-foreground, ring, ...) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+}
+
+:root {
+  --margines: clamp(20px, 5vw, 76px);
+  --przerwa: clamp(120px, 17vw, 250px);
+  --menu-dol: 92px; /* gdzie kończy się górne menu; powłoka może to nadpisać na żywo */
+  /* większy tekst (przełącznik aA w powłoce, html[data-tekst="duzy"]): tekst do czytania ma calc(Npx * var(--tekst)),
+     wielkie tytuły ekranowe i liczby z tablicy zostają, żeby nie rozbić układu */
+  --tekst: 1;
+
+  --czas-mikro: 170ms;
+  --czas-krotki: 320ms;
+  --czas-sredni: 600ms;
+  --czas-dlugi: 900ms;
+
+  /* skróty jak w rozpisce, żeby jej CSS działał bez przepisywania */
+  --tynk: var(--color-tynk);
+  --kartka: var(--color-kartka);
+  --beton: var(--color-beton);
+  --grafit: var(--color-grafit);
+  --tusz: var(--color-tusz);
+  --cicho: var(--color-cicho);
+  --linia: var(--color-linia);
+  --zielen: var(--color-zielen);
+  --czerwien: var(--color-czerwien);
+  --cytryna: var(--color-cytryna);
+  --out: var(--ease-expo);
+  --ramp: var(--ease-rampa);
+  --display: var(--font-tablica);
+  --body: var(--font-tekst);
+  --serif: var(--font-szeryf);
+
+  --background: var(--color-tynk);
+  --foreground: var(--color-tusz);
+  --card: var(--color-kartka);
+  --card-foreground: var(--color-tusz);
+  --primary: var(--color-tusz);
+  --primary-foreground: #f4f3f0;
+  --muted: #ebeae6;
+  --muted-foreground: var(--color-cicho);
+  --border: var(--color-linia);
+  --input: var(--color-linia);
+  --ring: var(--color-fokus);
+  --destructive: var(--color-czerwien);
+  --radius: 1.25rem;
+
+  color-scheme: light;
+}
+html[data-tekst="duzy"] {
+  --tekst: 1.18;
+}
+
+@layer base {
+  html {
+    background: var(--color-tynk);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-tynk);
+    color: var(--color-tusz);
+    font: 400 calc(17px * var(--tekst))/1.6 var(--font-tekst);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-kerning: normal;
+  }
+  main {
+    display: block;
+    position: relative;
+    overflow-x: clip;
+    isolation: isolate;
+  }
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  /* zaznaczenie: lekki szary, litery zostają swoje */
+  ::selection {
+    background: rgb(140 138 133 / 0.36);
+    color: inherit;
+  }
+  .glass.dark ::selection {
+    background: rgb(255 255 255 / 0.24);
+  }
+  /* fokus zaprojektowany, nie domyślny: niebieska obwódka z oddechem */
+  :focus-visible {
+    outline: 3px solid var(--color-fokus);
+    outline-offset: 3px;
+  }
+  /* element przycięty squircle (clip-path) ucina własną obwódkę, więc rysujemy ją do środka */
+  .sq:focus-visible,
+  .sq :focus-visible {
+    outline-offset: -5px;
+  }
+  .sq:focus-visible {
+    border-radius: var(--r, 18px);
+  }
+  a:focus-visible {
+    border-radius: 6px;
+  }
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  /* nagłówki: Fraunces, w dużym stopniu cienki i z dużym kontrastem, w małym grubszy (oś opsz) */
+  h2,
+  h3 {
+    font-family: var(--font-szeryf);
+    font-optical-sizing: auto;
+    font-variant-numeric: lining-nums;
+    font-feature-settings: "kern", "liga", "calt";
+    hyphens: manual;
+    overflow-wrap: normal;
+  }
+  p + p {
+    margin-top: 1em;
+  }
+}
+
+@layer components {
+  /* ---------- układ ---------- */
+  .wrap {
+    width: min(1280px, 100% - 2 * var(--margines));
+    margin-inline: auto;
+  }
+  .sek {
+    position: relative;
+    padding-block: var(--przerwa);
+  }
+  .naglowek {
+    font-family: var(--font-szeryf);
+    font-weight: 300;
+    font-optical-sizing: auto;
+    font-size: clamp(46px, 7.2vw, 130px);
+    line-height: 0.96;
+    letter-spacing: -0.026em;
+    padding-top: 0.02em;
+    margin-left: -0.045em;
+    max-width: 14em;
+  }
+  .podnaglowek {
+    font-family: var(--font-szeryf);
+    font-weight: 340;
+    font-optical-sizing: auto;
+    font-size: clamp(34px, 4.2vw, 70px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-left: -0.035em;
+  }
+  @media (max-width: 440px) {
+    .naglowek {
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+  }
+  /* litery z tablicy: logo, godziny, moce szkieł, krótkie etykiety. Wersalik ma pół stopnia pisma. */
+  .tab {
+    font-family: var(--font-tablica);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+  }
+  .lead {
+    font-size: calc(clamp(20px, 1.75vw, 26px) * var(--tekst));
+    line-height: 1.46;
+    max-width: 34em;
+    text-wrap: pretty;
+    letter-spacing: -0.006em;
+  }
+  .cicho {
+    color: var(--color-cicho);
+  }
+  .maly {
+    font-size: calc(15px * var(--tekst));
+    line-height: 1.5;
+  }
+  .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* nazwy, które nie łamią się w pół: Bielsko-Biała, 43-430 Skoczów, 512 008 869, 9:00–17:00 */
+  .razem {
+    white-space: nowrap;
+  }
+
+  /* ---------- tynk przy brzegach ---------- */
+  /* maska w dwie strony: góra i dół gasną, od środka strony obraz rozpływa się powoli, krawędzi zdjęcia nie widać */
+  .mur {
+    position: absolute;
+    z-index: -1;
+    height: min(1100px, 130vh);
+    width: auto;
+    max-width: none;
+    pointer-events: none;
+    --mk: 90deg;
+    --dal: 235px;
+    -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent), linear-gradient(var(--mk), #000 40%, transparent 84%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent), linear-gradient(var(--mk), #000 40%, transparent 84%);
+    mask-composite: intersect;
+  }
+  .mur.dalej {
+    --dal: 350px;
+  }
+  .mur.l {
+    left: min(0px, (100vw - 1280px) / 2 - var(--dal));
+  }
+  .mur.p {
+    right: min(0px, (100vw - 1280px) / 2 - var(--dal));
+    --mk: 270deg;
+  }
+  @media (max-width: 900px) {
+    .mur.l {
+      left: -27vh;
+    }
+    .mur.p {
+      right: -27vh;
+    }
+    .mur.l.dalej {
+      left: -36vh;
+    }
+    .mur.p.dalej {
+      right: -36vh;
+    }
+  }
+
+  /* ---------- szkło (komponent Szklo) ---------- */
+  .glass {
+    position: relative;
+    isolation: isolate;
+    --r: 30px;
+    --ring: 1.6px;
+    --frost: 2.4;
+  }
+  .g-pane,
+  .g-ring,
+  .g-shadow,
+  .g-blask {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  /* zanim JS policzy squircle, warstwy mają zwykły promień: bez skoku i bez pustej ramki */
+  .g-pane,
+  .g-blask {
+    border-radius: var(--r);
+  }
+  .glass[data-sq] > .g-pane,
+  .glass[data-sq] > .g-blask {
+    border-radius: 0;
+  }
+  /* blask: miękka plama światła, którą Blask przesuwa przy scrollu i przechyla w stronę kursora. Leży na tafli, pod treścią:
+     nad napisem rozjaśniał litery do szarości */
+  .g-blask {
+    z-index: -1;
+    mix-blend-mode: plus-lighter;
+    opacity: calc(var(--bi, 0.55) * 0.3);
+    background: radial-gradient(70% 105% at var(--bx, 32%) var(--by, 8%), rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.34) 34%, rgb(255 255 255 / 0.08) 58%, rgb(255 255 255 / 0) 76%);
+  }
+  .glass.dark > .g-blask {
+    opacity: calc(var(--bi, 0.55) * 0.34);
+  }
+  .glass.solid:not(.dark) > .g-blask {
+    opacity: calc(var(--bi, 0.55) * 0.55);
+  }
+  .g-pane {
+    z-index: -1;
+    -webkit-backdrop-filter: blur(16px) saturate(1.35);
+    backdrop-filter: blur(16px) saturate(1.35);
+    background: linear-gradient(155deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.22) 45%, rgb(255 255 255 / 0.4));
+  }
+  .g-ring,
+  .g-shadow {
+    width: 100%;
+    height: 100%;
+  }
+  .g-ring {
+    z-index: 3;
+    overflow: visible;
+  }
+  /* kolory ramki z tęczą: jasne rogi, przygaszony środek; na ciemnym i pełnym szkle środek prawie znika */
+  .g-ring .hi {
+    stop-color: #fff;
+  }
+  .g-ring .mid {
+    stop-color: rgb(255 255 255 / 0.45);
+  }
+  .g-ring .mid.pol {
+    stop-opacity: 0.5;
+  }
+  .glass.dark > .g-ring .mid,
+  .glass.solid > .g-ring .mid {
+    stop-color: rgb(255 255 255 / 0.16);
+  }
+  .g-ring path {
+    fill: none;
+  }
+  .g-ring .edge {
+    stroke: rgb(22 21 20 / 0.2);
+  }
+  .g-shadow {
+    overflow: visible;
+    z-index: -2;
+    filter: blur(20px);
+    opacity: 0.15;
+    transform: translateY(16px);
+  }
+  .glass > *:not(.g-pane, .g-ring, .g-shadow, .g-blask) {
+    position: relative;
+    z-index: 1;
+  }
+  .glass.solid > .g-pane {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: linear-gradient(165deg, #fbfaf8, #eeede9);
+  }
+  .glass.dark {
+    color: #f4f3f0;
+  }
+  .glass.dark > .g-pane {
+    background: linear-gradient(160deg, rgb(70 69 66 / 0.72), rgb(18 17 16 / 0.82));
+  }
+  .glass.dark.solid > .g-pane {
+    background: radial-gradient(120% 90% at 28% 0, #4b4a47 0, #201f1d 42%, #0c0c0c 100%);
+  }
+  .glass.dark > .g-ring .edge {
+    stroke: rgb(0 0 0 / 0.6);
+  }
+  .glass.dark > .g-shadow {
+    opacity: 0.34;
+  }
+
+  /* ---------- przyciski (komponent Przycisk) ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 62px;
+    padding: 0 30px;
+    --r: 31px;
+    /* kształt rysują warstwy szkła, promień jest dla obwódki fokusu, żeby szła po brzegu przycisku */
+    border-radius: var(--r);
+    font-weight: 600;
+    font-size: calc(18px * var(--tekst));
+    letter-spacing: -0.005em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.5s var(--ease-expo);
+  }
+  /* jasny przycisk: gęstsza tafla, bo przez rzadką prześwituje jego własny cień i wyglądał jak wyłączony */
+  .btn.glass:not(.dark, .solid) > .g-pane {
+    background: linear-gradient(155deg, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.56) 45%, rgb(255 255 255 / 0.72));
+  }
+  /* przycisk bez warstw szkła ("Przejdź do treści" z serwera) też ma tło: bez niego napis mieszał się z menu pod spodem */
+  .btn.solid:not(.dark, :has(> .g-pane)) {
+    background: linear-gradient(165deg, #fbfaf8, #eeede9);
+    box-shadow: 0 10px 26px rgb(22 21 20 / 0.18);
+  }
+  .btn:active {
+    transform: scale(0.965);
+    transition-duration: 0.12s;
+  }
+  @media (hover: hover) {
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+  }
+  .btn.s {
+    min-height: 48px;
+    padding: 0 22px;
+    font-size: calc(16px * var(--tekst));
+    --r: 24px;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  .ikona {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- przełącznik z czarnego szkła (komponent Przelacznik) ---------- */
+  .sw {
+    width: 104px;
+    height: 56px;
+    --r: 28px;
+    border-radius: var(--r);
+    --ring: 2px;
+    flex: none;
+  }
+  .sw .kulka {
+    position: absolute !important;
+    z-index: 2;
+    left: 6px;
+    top: 6px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 24%, #8d8b86, #3c3b38 46%, #1a1918 80%);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.75), inset 0 -2px 3px rgb(0 0 0 / 0.6), 0 3px 8px rgb(0 0 0 / 0.5);
+    transition: transform 0.52s var(--ease-rampa), width 0.52s var(--ease-rampa), background 0.3s;
+  }
+  .sw:active .kulka {
+    width: 52px;
+  }
+  .sw[aria-checked="true"] .kulka {
+    transform: translateX(48px);
+    background: radial-gradient(circle at 34% 24%, #fff, #e3e1dc 50%, #b9b6af 100%);
+  }
+  .sw[aria-checked="true"]:active .kulka {
+    transform: translateX(40px);
+  }
+  .sw:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .swl {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  /* ---------- zakładki z kroplą (komponent Zakladki) ---------- */
+  .tabs {
+    display: inline-flex;
+    padding: 6px;
+    --r: 32px;
+    max-width: 100%;
+  }
+  .tabs button,
+  .tabs a {
+    min-height: 50px;
+    padding: 0 20px;
+    font-weight: 500;
+    font-size: calc(16px * var(--tekst));
+    white-space: nowrap;
+    color: var(--color-cicho);
+    transition: color 0.3s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    border-radius: 25px;
+  }
+  .tabs [aria-pressed="true"],
+  .tabs [aria-current="true"],
+  .tabs [aria-current="page"] {
+    color: var(--color-tusz);
+  }
+  .tabs .blob {
+    position: absolute !important;
+    z-index: 0 !important;
+    top: 6px;
+    bottom: 6px;
+    left: 0;
+    width: 0;
+    opacity: 0;
+    border-radius: 25px;
+    background: linear-gradient(#fff, #f6f5f2);
+    box-shadow: 0 1px 1px rgb(255 255 255 / 0.9) inset, 0 6px 16px rgb(22 21 20 / 0.16), 0 1px 3px rgb(22 21 20 / 0.18);
+    pointer-events: none;
+  }
+  .tabs.dark button,
+  .tabs.dark a,
+  .dark .tabs button {
+    color: #bdbbb5;
+  }
+  .tabs.dark [aria-pressed="true"],
+  .tabs.dark [aria-current="true"] {
+    color: #161514;
+  }
+  @media (max-width: 560px) {
+    main .tabs.rozciagnij {
+      display: flex;
+    }
+    main .tabs.rozciagnij button {
+      flex: 1 1 auto;
+      padding: 0 5px;
+      font-size: calc(15px * var(--tekst));
+      letter-spacing: -0.01em;
+    }
+  }
+
+  /* ---------- mikroanimacje zmienionych wartości (ZmienTekst, Licznik) ---------- */
+  .zt-c {
+    display: inline-block;
+    position: relative;
+    white-space: pre;
+  }
+  .zt-n {
+    display: inline-block;
+    white-space: pre;
+  }
+  .zt-t {
+    display: inline-block;
+    white-space: normal;
+  }
+  .zt-o {
+    position: absolute;
+    left: 0;
+    top: 0;
+    white-space: pre;
+    pointer-events: none;
+  }
+  .licznik {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* ---------- stan: zieleń dostępne/otwarte, czerwień ostatnia sztuka/zamknięte ---------- */
+  .stan {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+  }
+  .stan::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-zielen);
+    flex: none;
+  }
+  .stan.nie::before {
+    background: var(--color-czerwien);
+  }
+
+  /* ---------- teleport (komponent Teleport, funkcja skocz) ---------- */
+  .tele {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: none;
+    place-items: center;
+    background: radial-gradient(circle at 50% 38%, #f7f6f3, #dcdad5);
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .tele b {
+    font: 400 12vh/0.8 var(--font-tablica);
+    padding-top: 0.2em;
+    white-space: nowrap;
+  }
+  .tele i {
+    position: absolute;
+    translate: -50% -50%;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 3px #fff, inset 0 0 26px 6px rgb(63 140 255 / 0.35), inset 0 0 60px 10px rgb(255 154 61 / 0.25), 0 0 0 2px rgb(22 21 20 / 0.14), 0 20px 80px rgb(22 21 20 / 0.3);
+  }
+
+  /* ---------- pole formularza ---------- */
+  .pole {
+    display: block;
+    width: 100%;
+    min-height: 56px;
+    padding: 14px 20px;
+    border-radius: var(--radius-maly);
+    background: var(--color-pole);
+    border: 1.5px solid var(--color-pole-brzeg);
+    color: var(--color-tusz);
+    font-size: calc(17px * var(--tekst));
+    transition: border-color var(--czas-krotki) var(--ease-expo), background var(--czas-krotki) var(--ease-expo);
+  }
+  .pole::placeholder {
+    color: var(--color-pole-podpowiedz);
+    opacity: 1;
+  }
+  .pole:hover {
+    border-color: var(--color-tusz);
+  }
+  .pole:focus-visible {
+    outline: 3px solid var(--color-fokus);
+    outline-offset: 2px;
+    background: #fff;
+  }
+  .pole[aria-invalid="true"] {
+    border-color: #b3231a;
+    box-shadow: inset 0 0 0 0.5px #b3231a;
+    background: rgb(213 40 30 / 0.06);
+  }
+  .etykieta {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    font-size: calc(15px * var(--tekst));
+  }
+  .komunikat-bledu {
+    color: #b3231a;
+    font-weight: 500;
+  }
+
+  /* ---------- karta na pełnym tle ---------- */
+  .karta {
+    position: relative;
+    --r: 40px;
+    background: var(--color-kartka);
+    padding: clamp(24px, 2.8vw, 42px);
+    min-width: 0;
+  }
+}
+
+/* ---------- Lenis: płynny scroll na komputerze, natywny na dotyku ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+html.stop {
+  overflow: hidden;
+}
+
+@supports (corner-shape: squircle) {
+  .sq-css {
+    corner-shape: squircle;
+  }
+}
+
+/* ---------- dotyk (telefon, tablet): lekka strona ----------
+   Telefon trzyma w pamięci grafiki każdą warstwę w trzykrotnej gęstości, a Safari przeładowuje stronę, gdy jest ich za dużo.
+   Dlatego na dotyku rozmycie tła mają tylko rzeczy, pod którymi jedzie treść (menu, dolny pasek: powloka.css, czat.css),
+   światło na szkle stoi (blask.ts), a cień pełnej tafli to zwykły box-shadow zamiast rozmytego obrazka. Na oko bez zmian.
+   Nowe szkło w treści nie potrzebuje tu niczego. Will-change i animacje bez końca tylko w @media (pointer: fine). */
+@media (pointer: coarse) {
+  /* treść maluje się po stopce: przypięta tablica z treści wypychała stopkę na osobną warstwę */
+  main {
+    z-index: 1;
+  }
+  .glass,
+  .cz-sz {
+    --bx: 50%;
+    --by: 22%;
+  }
+  .g-pane {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .g-blask {
+    mix-blend-mode: normal;
+  }
+  .glass.solid {
+    border-radius: var(--r);
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.15);
+  }
+  .glass.solid.dark {
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.34);
+  }
+  .glass.solid > .g-shadow {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .g-pane {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--color-kartka) !important;
+  }
+  .dark > .g-pane {
+    background: #1a1918 !important;
+  }
+}

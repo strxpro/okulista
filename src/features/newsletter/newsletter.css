@@ -1,0 +1,559 @@
+/* Newsletter "Bądź na bieżąco" (przedrostek nl-): sekcja przed stopką i strona wypisania. */
+.nl-uklad {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(48px, 5.6vw, 84px);
+  align-items: start;
+}
+/* kolumna rośnie tylko w dół: gdy karta się rozwija, zdjęcie i nagłówek stoją w miejscu */
+.nl-kol {
+  padding-top: clamp(0px, 5vw, 92px);
+}
+/* ---------- zdjęcie-tkanina (tkanina-ruch.ts) ----------
+   .nl-foto-m: miejsce w siatce; .nl-foto-b: przycisk "Powiększ zdjęcie" (fokus rysuje się poza przyciętym zdjęciem);
+   .nl-foto: przycięcie squircle z <img>; .nl-tk: płótno tkaniny z zapasem 30% z każdej strony, widać je tylko w ruchu. */
+.nl-foto-m {
+  position: relative;
+}
+.nl-foto-b {
+  --r: 56px;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 0.94;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r);
+  background: none;
+  cursor: pointer;
+  /* pion przewija stronę, resztę gestu rozstrzyga touchmove (tkanina-ruch.ts) */
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.nl-foto-b:focus-visible {
+  outline: 3px solid var(--color-fokus);
+  outline-offset: 5px;
+}
+/* fokus wrócił po zamknięciu myszą albo palcem: bez obwódki, dopóki stoi (jak lupa) */
+.nl-foto-b[data-cicho]:focus-visible {
+  outline: none;
+}
+.nl-foto {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: var(--r);
+  overflow: clip;
+  background: #a9a7a2;
+}
+.nl-tk {
+  position: absolute;
+  left: -30%;
+  top: -30%;
+  z-index: 1;
+  width: 160%;
+  height: 160%;
+  pointer-events: none;
+  visibility: hidden;
+}
+.nl-foto img {
+  position: absolute;
+  left: 0;
+  top: -5%;
+  width: 100%;
+  height: 110%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  @supports (animation-timeline: view()) {
+    .nl-foto img {
+      animation: nl-dryf linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes nl-dryf {
+  from {
+    transform: translateY(-4%);
+  }
+  to {
+    transform: translateY(4%);
+  }
+}
+.nl-h {
+  font-size: clamp(46px, 5.3vw, 88px);
+  line-height: 0.98;
+  max-width: 7em;
+}
+.nl-lead {
+  margin-top: 28px;
+  max-width: 24em;
+}
+.nl-morf {
+  position: relative;
+  margin-top: 44px;
+}
+
+/* ---------- karta formularza ---------- */
+.nl-karta {
+  --r: 44px;
+  padding: clamp(26px, 2.6vw, 38px);
+}
+.nl-karta > .g-blask {
+  opacity: calc(var(--bi, 0.55) * 0.3);
+}
+.nl-karta fieldset {
+  min-width: 0;
+}
+.nl-karta legend,
+.nl-wiersz > label:not(.nl-zgoda) {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+.nl-wiersz {
+  margin-top: 28px;
+}
+.nl-tematy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.nl-temat {
+  --r: 22px;
+  border-radius: var(--r);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 20px 10px 15px;
+  font-size: calc(16px * var(--tekst));
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
+  background: rgb(22 21 20 / 0.07);
+  transition:
+    background 0.35s var(--out),
+    color 0.35s var(--out),
+    transform 0.5s var(--out);
+}
+.nl-temat:active {
+  transform: scale(0.965);
+  transition-duration: 0.12s;
+}
+.nl-temat[aria-pressed="true"] {
+  background: var(--tusz);
+  color: #f4f3f0;
+}
+@media (hover: hover) {
+  .nl-temat:not([aria-pressed="true"]):hover {
+    background: rgb(22 21 20 / 0.12);
+  }
+}
+.nl-temat svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nl-plus {
+  transform-origin: 50% 50%;
+  transition:
+    transform 0.45s var(--out),
+    opacity 0.25s;
+}
+.nl-tak {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.45s var(--out),
+    opacity 0.1s;
+}
+[aria-pressed="true"] > svg > .nl-plus {
+  transform: rotate(90deg) scale(0.3);
+  opacity: 0;
+}
+[aria-pressed="true"] > svg > .nl-tak {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.nl-ramka {
+  display: block;
+  border-radius: 22px;
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color 0.2s;
+}
+.nl-ramka:focus-within {
+  outline-color: var(--color-fokus);
+}
+.nl-pole {
+  --r: 20px;
+  position: relative;
+  display: block;
+  border-radius: var(--r);
+  background: var(--color-pole);
+  transition: background 0.25s;
+}
+.nl-pole:focus-within {
+  background: #fff;
+}
+.nl-pole input {
+  display: block;
+  width: 100%;
+  min-height: 58px;
+  padding: 0 20px;
+  background: none;
+  outline: 0;
+  font-size: calc(17px * var(--tekst));
+}
+.nl-pole input::placeholder {
+  color: var(--color-pole-podpowiedz);
+  opacity: 1;
+}
+/* kontur jest przycięty do połowy: 3 px daje na ekranie 1,5 px */
+.nl-kontur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.nl-kontur path {
+  fill: none;
+  stroke: var(--color-pole-brzeg);
+  stroke-width: 3;
+  transition: stroke 0.2s;
+}
+.nl-pole:is(:hover, :focus-within) .nl-kontur path {
+  stroke: var(--tusz);
+}
+.nl-pole[data-zle] .nl-kontur path {
+  stroke: #b3231a;
+  stroke-width: 5;
+}
+
+.nl-zgoda {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  font-size: calc(15px * var(--tekst));
+  line-height: 1.5;
+  cursor: pointer;
+}
+.nl-zgoda input {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--color-pole);
+  box-shadow: inset 0 0 0 2px var(--color-pole-brzeg);
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    box-shadow 0.25s;
+}
+.nl-zgoda input::after {
+  content: "";
+  width: 12px;
+  height: 7px;
+  border: solid #fff;
+  border-width: 0 0 2.5px 2.5px;
+  transform: translateY(-2px) rotate(-45deg) scale(0);
+  transition: transform 0.45s var(--out);
+}
+.nl-zgoda input:checked {
+  background: var(--tusz);
+  box-shadow: none;
+}
+.nl-zgoda input:checked::after {
+  transform: translateY(-2px) rotate(-45deg) scale(1);
+}
+.nl-zgoda input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 2.5px #b3231a;
+}
+.nl-polityka,
+.nl-zwin {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+  text-decoration-thickness: 1px;
+  border-radius: 8px;
+}
+.nl-polityka {
+  margin-left: 44px;
+  font-size: calc(15px * var(--tekst));
+}
+.nl-zwin {
+  padding: 0 10px;
+  margin-left: -10px;
+  font-weight: 500;
+}
+.nl-akcje {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-top: 24px;
+}
+.nl-akcje .btn {
+  min-width: 210px;
+}
+.nl-blad {
+  display: block;
+  color: #b3231a;
+  font-size: calc(15px * var(--tekst));
+  font-weight: 500;
+  line-height: 1.4;
+}
+.nl-blad:not(:empty) {
+  margin-top: 10px;
+}
+.nl-blad-o:not(:empty) {
+  margin-top: 20px;
+}
+
+/* ciemna warstwa w kolorze przycisku: widać ją tylko w trakcie przemiany */
+.nl-karta > .nl-noc.nl-noc {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  font-style: normal;
+  background: #1a1918;
+}
+.nl-noc span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #f4f3f0;
+  font-weight: 600;
+  font-size: calc(18px * var(--tekst));
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+
+/* ---------- potwierdzenie ---------- */
+.nl-ok {
+  display: grid;
+  justify-items: start;
+}
+.nl-ok-z {
+  width: 64px;
+  height: 64px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nl-ok-z circle {
+  fill: rgb(14 159 85 / 0.12);
+}
+.nl-ok-z path {
+  stroke: #0b7d43;
+  stroke-width: 4;
+  stroke-dasharray: 1;
+  animation: nl-rysuj 0.7s 0.5s var(--out) both;
+}
+@keyframes nl-rysuj {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.nl-ok-t {
+  font-size: clamp(30px, 2.7vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  margin-top: 26px;
+}
+.nl-ok ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-top: 22px;
+  font-weight: 500;
+}
+.nl-ok li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nl-ok li::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.nl-ok p {
+  margin-top: 22px;
+  max-width: 32em;
+}
+.nl-ok .nl-zwin {
+  margin-top: 16px;
+}
+
+/* ---------- duże zdjęcie (okno w portalu): mgła jak pod kartą oprawki, tkanina na płótnie przez cały ekran ---------- */
+.nl-duzy {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: none;
+  touch-action: none;
+  outline: 0;
+}
+.nl-duzy[data-on] {
+  display: block;
+}
+/* w drodze powrotnej strona już działa: nakładka (gasnąca mgła i lecąca tkanina) przepuszcza wskaźnik */
+.nl-duzy[data-zamyka] {
+  pointer-events: none;
+}
+.nl-duzy-tlo {
+  position: absolute;
+  inset: 0;
+  background: rgb(222 221 217 / 0.9);
+  opacity: 0;
+}
+.nl-duzy > .nl-tk {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.nl-duzy-img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  object-fit: cover;
+  object-position: 50% 30%;
+  background: #a9a7a2;
+  visibility: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.nl-x {
+  position: absolute;
+  z-index: 2;
+  right: 20px;
+  top: 20px;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(22 21 20 / 0.86);
+  color: #fff;
+  transition: transform 0.55s var(--out);
+}
+.nl-x .ikona {
+  width: 24px;
+  height: 24px;
+}
+@media (hover: hover) {
+  .nl-x:hover {
+    transform: rotate(90deg);
+  }
+}
+.nl-x:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -7px;
+}
+@media (max-width: 560px) {
+  .nl-x {
+    right: 12px;
+    top: 12px;
+    width: 50px;
+    height: 50px;
+  }
+}
+
+/* ---------- strona wypisania ---------- */
+.nl-strona {
+  display: grid;
+  place-items: center;
+  min-height: 88svh;
+  padding: calc(var(--menu-dol) + 72px) var(--margines) 120px;
+}
+.nl-wypis {
+  width: min(640px, 100%);
+  padding: clamp(32px, 6vw, 60px);
+}
+.nl-wypis h1 {
+  font-family: var(--font-szeryf);
+  font-weight: 340;
+  font-size: clamp(38px, 5vw, 58px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+.nl-wypis p.cicho {
+  margin: 26px 0 38px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1000px) {
+  /* tekst leży tu na tynku, więc tynk jest spokojniejszy */
+  .nl-sek > .mur {
+    opacity: 0.4;
+  }
+  .nl-uklad {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 64px;
+  }
+  .nl-kol {
+    padding-top: 0;
+  }
+  .nl-foto-b {
+    --r: 48px;
+    aspect-ratio: 16 / 11;
+  }
+  .nl-h {
+    max-width: none;
+    font-size: clamp(46px, 8.4vw, 76px);
+  }
+  .nl-karta {
+    max-width: 620px;
+  }
+}
+@media (max-width: 560px) {
+  .nl-uklad {
+    gap: 44px;
+  }
+  .nl-foto-b {
+    --r: 38px;
+    aspect-ratio: 1 / 0.88;
+  }
+  .nl-karta {
+    --r: 36px;
+    padding: 26px 22px;
+  }
+  /* przycisk kończy się przed kroplą asystenta, która stoi w prawym rogu */
+  .nl-akcje {
+    flex-wrap: nowrap;
+    gap: 22px;
+  }
+  .nl-akcje .btn {
+    min-width: 190px;
+  }
+}

@@ -1,0 +1,1389 @@
+/* KINO: preloader "Wejście", hero, Nowości, scena z tablicą (rozpiska: style.css #start, kino.css, galeria.css, scena.css) */
+
+/* ================= hero ================= */
+.kn-start {
+  position: relative;
+  height: 100svh;
+  min-height: 640px;
+  overflow: hidden;
+  background: var(--tynk);
+}
+
+/* ściany: dwa oświetlenia, drugie nakłada się z przezroczystością za kursorem */
+.kn-tlo img {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.kn-tlo .kn-bok-l {
+  left: 0;
+}
+.kn-tlo .kn-bok-p {
+  right: 0;
+}
+.kn-tlo .kn-swiatlo2 {
+  opacity: 0.5;
+}
+/* bez kursora drugie światło stoi w miejscu: nie pobieramy go (img loading="lazy") */
+@media (hover: none) {
+  .kn-tlo .kn-swiatlo2 {
+    display: none;
+  }
+}
+
+/* bez własnego kontekstu: wiersze (10) i guziki (15) leżą nad wszystkimi parami (2-9), także gdy ktoś je obraca albo powiększa */
+.kn-uklad {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 84px 0 100px;
+}
+.kn-uklad > * {
+  position: relative;
+  z-index: 10;
+}
+.kn-h1 {
+  margin: 0;
+  font-family: var(--font-tablica);
+  font-weight: 400;
+  font-size: min(17.4vw, 32svh, 310px);
+  line-height: 0.64;
+  letter-spacing: 0;
+  text-wrap: nowrap;
+  transition: opacity 0.18s var(--out);
+}
+.kn-h1 .kn-w {
+  display: block;
+}
+/* niskie okno na komputerze (1366 x 650): wielkość napisów liczy się z miejsca między menu a stałym paskiem na dole
+   (84 + 100 px i 96 px na guziki), więc tytuł nie wchodzi pod menu, a guziki pod "Skontaktuj się" */
+@media (min-width: 901px) and (max-height: 765px) {
+  .kn-start {
+    min-height: 560px;
+    --hh: calc(max(100svh, 560px) - 280px);
+  }
+  .kn-h1 {
+    font-size: min(17.4vw, calc(var(--hh) * 0.48));
+  }
+  .kn-start .kn-r1 {
+    font-size: min(5.2vw, calc(var(--hh) * 0.148));
+  }
+  .kn-start .kn-r2 {
+    font-size: min(3.6vw, calc(var(--hh) * 0.101));
+  }
+  .kn-start .kn-r3 {
+    font-size: max(18px, min(2.3vw, calc(var(--hh) * 0.063)));
+  }
+}
+.kn-rzad {
+  margin: 0;
+  font-family: var(--font-tablica);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+.kn-r1 {
+  font-size: min(5.2vw, 9.4svh, 84px);
+  margin-top: 0.42em;
+  letter-spacing: 0.12em;
+  padding-left: 0.12em;
+}
+.kn-r2 {
+  font-size: min(3.6vw, 6.4svh, 56px);
+  letter-spacing: 0.18em;
+  padding-left: 0.18em;
+  margin-top: 0.04em;
+}
+.kn-r3 {
+  font-size: max(18px, min(2.3vw, 4svh, 34px));
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  margin-top: calc(0.16em + 6px);
+}
+/* kropka w połowie wysokości wersalików, po obu stronach ten sam odstęp */
+.kn-kropka {
+  display: inline-block;
+  margin: 0 0.2em;
+  transform: translateY(-0.01em) scale(1.3);
+}
+.kn-akcje {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  gap: 14px;
+  margin-top: 34px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* ---- karuzela oprawek (karuzela.ts) ----
+   warstwa bez własnego kontekstu. Od spodu: cień (1), pary (2-9, kolejność według głębi daje karuzela.ts: bliższa nad dalszą,
+   powiększona i niesiona nad resztą), napisy (10), uchwyty (12-13), podpis (14), guziki (15). Para nigdy nie zmienia strony
+   względem napisów, więc nic nie przeskakuje */
+.karuzela {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.kz-para {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity, filter;
+  opacity: 0;
+  contain: layout size;
+}
+.kz-para canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* telefon i tablet: jedno płótno 3D ze wszystkimi parami (karuzela.ts, SCENA). Zwykle nad zdjęciami par i pod napisami (9),
+   a gdy ktoś trzyma parę albo ją powiększy, nad podpisem i guzikami (16) */
+.kz-scena {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+}
+.kz-scena canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.kz-cien {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(40 34 28 / 0.28), rgb(40 34 28 / 0.11) 55%, transparent);
+  filter: blur(7px);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+/* bez filtrów i zapasowych warstw: modele są na wspólnym płótnie, więc para nie potrzebuje własnej */
+@media (pointer: coarse) {
+  .kz-para {
+    will-change: transform, opacity;
+  }
+  .kz-cien {
+    filter: none;
+  }
+}
+/* uchwyty jadą ze swoją parą: kliknięcie powiększa; mysz obraca w każdą stronę; palec w bok i po skosie (albo po krótkim
+   przytrzymaniu) też, a w pionie przewija stronę. O kierunku decyduje karuzela.ts w touchmove, touch-action tylko pomaga */
+.kz-uchwyt,
+.kz-chwyt {
+  position: absolute;
+  z-index: 12;
+  display: none;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;
+  border-radius: 30px;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.kz-uchwyt.ciagnie,
+.kz-chwyt.ciagnie {
+  cursor: grabbing;
+}
+/* podpis: nazwa, cena, Zobacz, strzałki */
+.kn-start .kz-podpis {
+  position: absolute;
+  contain: layout style; /* nowa nazwa i cena przeliczają tylko podpis, nie całą stronę */
+  z-index: 14;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  --r: 30px;
+  --ring: 1.3px;
+  --frost: 2;
+  color: var(--tusz);
+  white-space: nowrap;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+/* ta sama gęsta tafla co jasne przyciski: przez rzadką prześwitywał cień podpisu i cały był szary */
+.kn-start .kz-podpis > .g-pane {
+  background: linear-gradient(155deg, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.56) 45%, rgb(255 255 255 / 0.72));
+}
+.kz-podpis button {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.kz-podpis button:focus-visible {
+  outline-offset: -2px;
+}
+.kz-strz {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  transition:
+    background-color 0.35s var(--out),
+    transform 0.5s var(--out);
+}
+.kz-strz .ikona {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.5s var(--out);
+}
+.kz-zobacz {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 50px;
+  padding: 5px 10px;
+  border-radius: 25px;
+  line-height: 1.15;
+  transition:
+    background-color 0.35s var(--out),
+    transform 0.5s var(--out);
+}
+.kz-nazwa {
+  font-weight: 600;
+  font-size: calc(15px * var(--tekst));
+  letter-spacing: -0.005em;
+}
+.kz-miara {
+  display: grid;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+  font-size: calc(15px * var(--tekst));
+}
+.kz-miara span {
+  grid-area: 1 / 1;
+}
+.kz-linia {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.kz-cena {
+  font-size: calc(13.5px * var(--tekst));
+  color: var(--grafit);
+  font-variant-numeric: tabular-nums;
+}
+.kz-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: calc(13.5px * var(--tekst));
+  font-weight: 600;
+  color: var(--zielen);
+}
+.kz-cta .ikona {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.5s var(--out);
+}
+.kz-podpis button:active {
+  transform: scale(0.94);
+  transition-duration: 0.12s;
+}
+@media (hover: hover) {
+  .kz-strz:hover,
+  .kz-zobacz:hover {
+    background: rgb(255 255 255 / 0.55);
+  }
+  .kz-zobacz:hover .kz-cta .ikona {
+    transform: translateX(3px);
+  }
+}
+.kn-bez-karuzeli .karuzela {
+  display: none;
+}
+
+/* wejście wierszy: z rozmycia, po kolei (zwykła wizyta) albo po wylądowaniu logo (pierwsza wizyta) */
+.kn-wejdz {
+  transition:
+    opacity 0.8s var(--out),
+    filter 0.8s var(--out),
+    transform 0.9s var(--out);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+.kn-start:not([data-wejscie]) .kn-wejdz {
+  animation: kn-wejdz 0.9s var(--out) backwards;
+  animation-delay: calc(80ms + var(--i, 0) * 60ms);
+}
+.kn-start:not([data-wejscie]) .kn-h1 {
+  animation: kn-pojaw 0.8s var(--out) backwards;
+}
+@keyframes kn-wejdz {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(14px);
+  }
+}
+@keyframes kn-pojaw {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- preloader ---- */
+.kn-start[data-wejscie="gra"] .kn-wejdz {
+  opacity: 0.002;
+  transition: none;
+}
+/* szklane guziki rysują się zawczasu, gdy okulary stoją (data-pod="guziki"), a przy zimnej karcie graficznej dopiero ze stroną */
+.kn-start[data-wejscie="gra"]:not([data-pod]) .kn-uklad,
+.kn-start[data-wejscie="gra"]:not([data-pod="guziki"]) .kn-akcje,
+.kn-start[data-wejscie="gra"] .karuzela {
+  visibility: hidden;
+}
+/* h1 czeka pod lecącym logo; chowanie bez przejścia, żeby nie mignęło drugie logo */
+.kn-start[data-wejscie="gra"] .kn-h1,
+.kn-start[data-logo="czeka"] .kn-h1 {
+  opacity: 0;
+  transition: none;
+}
+/* logo wylądowało co do piksela: h1 wchodzi pod nie od razu */
+.kn-start[data-wejscie="koniec"] .kn-h1 {
+  transition: none;
+}
+/* reszta strony (menu, pasek, czat) chowa się na czas wejścia regułą CISZA w hero.tsx */
+
+.kn-pomin {
+  position: fixed;
+  z-index: 75;
+  right: 24px;
+  bottom: 24px;
+  display: none;
+}
+.kn-start[data-wejscie="gra"] .kn-pomin {
+  display: inline-flex;
+}
+
+.kn-kino {
+  position: fixed;
+  inset: 0;
+  z-index: 72;
+  display: none;
+  pointer-events: none;
+  contain: strict;
+  container-type: size;
+}
+.kn-start[data-wejscie] .kn-kino {
+  display: block;
+}
+.kn-start .kn-kino[hidden] {
+  display: none;
+}
+/* PRELOADER-OKULARY */
+/* ściana czeka pod kartką: pierwsza klatka to gładki tynk, nie kawałek hero */
+.kn-start[data-wejscie="gra"]:not([data-pod]) .kn-tlo {
+  visibility: hidden;
+}
+/* --g to szerokość okularów na ekranie; wszystkie warstwy liczą się od środka logo (50%, 47,5%) */
+.kn-kino > * {
+  --g: min(88cqw, 105cqh, 36cqh + 490px, 960px);
+}
+.kw-tlo,
+.kw-tlo i,
+.kw-logo {
+  position: absolute;
+  inset: 0;
+}
+/* kartka zaczyna w kolorze strony (to, co przeglądarka maluje najpierw) i miękko się rozjaśnia */
+.kw-tlo {
+  background: var(--tynk);
+}
+.kw-tlo i {
+  background: linear-gradient(#f9f8f6, #f5f4f1 28%, #f5f4f1 68%, #ebeae7);
+  animation: kw-jasno 0.7s cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+@keyframes kw-jasno {
+  from {
+    opacity: 0;
+  }
+}
+.kw-defs {
+  position: absolute;
+}
+.kw-cien,
+.kw-mgla,
+.kw-dech,
+.kw-okna,
+.kw-oprawa {
+  position: absolute;
+  left: 50%;
+  top: 47.5%;
+  width: var(--g);
+  height: 0;
+  transform-origin: 0 0;
+}
+.kw-dech {
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+.kw-mgla {
+  filter: blur(calc(var(--g) * 0.0108));
+}
+.kw-pol,
+.kw-logo svg {
+  position: absolute;
+  overflow: visible;
+  fill: var(--tusz);
+  will-change: transform;
+}
+/* połówka: 3680 x 1170 jednostek po 0,000145 szerokości okularów (JEDN w wejscie.ts), środek w środku logo */
+.kw-pol {
+  left: calc(var(--g) * -0.2668);
+  top: calc(var(--g) * -0.084825);
+  width: calc(var(--g) * 0.5336);
+  height: calc(var(--g) * 0.16965);
+}
+.kw-logo svg {
+  opacity: 0;
+  transform-origin: 0 0;
+}
+/* ujęcia okularów i okna w szkłach: widać zawsze jedno, o kolejności decyduje plan w wejscie.ts */
+.kw-oprawa > *,
+.kw-cien > * {
+  position: absolute;
+  max-width: none;
+  opacity: 0;
+}
+.kw-okno,
+.kw-blask {
+  position: absolute;
+  left: calc(var(--g) * -0.6);
+  top: calc(var(--g) * -0.3);
+  width: calc(var(--g) * 1.2);
+  height: calc(var(--g) * 0.6);
+  opacity: 0;
+}
+/* szkło zakrywa rozmyte litery kartką i pokazuje w tym samym miejscu ostre */
+.kw-okno {
+  background: #f5f4f1;
+}
+.kw-okno .kw-pol {
+  left: calc(var(--g) * 0.3332);
+  top: calc(var(--g) * 0.215175);
+}
+/* próba przed startem (wejscie.ts): warstwy są już narysowane, zanim okulary ruszą; na ekranie nie widać nic */
+.kw-okna,
+.kw-oprawa,
+.kw-cien {
+  will-change: transform;
+}
+.kw-okno,
+.kw-blask,
+.kw-oprawa > *,
+.kw-cien > * {
+  will-change: opacity;
+}
+.kn-kino[data-proba] :is(.kw-okno, .kw-blask, .kw-oprawa > *, .kw-cien > *, .kw-logo svg) {
+  opacity: 0.002;
+}
+.kn-kino[data-proba] .kw-tlo {
+  opacity: 0.999;
+}
+.kw-blask i {
+  position: absolute;
+  inset: -30% 0;
+  background: linear-gradient(90deg, transparent 38%, rgb(255 255 255 / 0.5) 47%, rgb(255 255 255 / 0.12) 52%, rgb(255 255 255 / 0.32) 55%, transparent 60%);
+}
+/* Dopóki hero nie stanie (data-wolne: 1,8 s po wylądowaniu logo albo od razu przy pierwszym ruchu odwiedzającego), szklana
+   siatka galerii pod hero nie uruchamia WebGL: jej program zatrzymuje cały obraz na ok. 0,35 s */
+.kn-start[data-wejscie]:not([data-wolne]) ~ #oprawki .op-galeria canvas {
+  display: none;
+}
+/* koniec preloadera */
+
+@media (max-width: 900px) {
+  .kn-tlo .kn-bok-l {
+    left: -34svh;
+  }
+  .kn-tlo .kn-bok-p {
+    right: -34svh;
+  }
+  .kn-h1 {
+    font-size: min(24.5vw, 30svh);
+  }
+  .kn-r1 {
+    font-size: 8.4vw;
+    letter-spacing: 0.06em;
+    padding-left: 0.06em;
+  }
+  .kn-r2 {
+    font-size: 5.6vw;
+    letter-spacing: 0.08em;
+    padding-left: 0.08em;
+  }
+  .kn-r3 {
+    font-size: 18px;
+    letter-spacing: 0.12em;
+    padding-left: 0.12em;
+  }
+  /* guziki stoją zawsze nad stałym dolnym paskiem (62 px i odstęp); luka na okulary maleje pierwsza */
+  .kn-uklad {
+    justify-content: flex-start;
+    padding: 15svh 0 calc(var(--dol-dol, 18px) + 62px + 36px);
+  }
+  .kn-uklad::after {
+    content: "";
+    order: 1;
+    flex: 0 1 34svh;
+    min-height: min(30svh, 150px);
+  }
+  .kn-akcje {
+    order: 2;
+    margin-top: 0;
+  }
+  .kn-start .kn-akcje .btn {
+    min-height: 56px;
+    padding: 0 22px;
+    font-size: calc(17px * var(--tekst));
+  }
+}
+/* okno średnie i niewysokie (846 x 897): napisy liczą się też z wysokości, żeby okulary miały oddech, a nie stały na styk */
+@media (min-width: 640px) and (max-width: 900px) and (max-height: 1000px) {
+  .kn-uklad {
+    padding-top: 13.4svh;
+  }
+  .kn-h1 {
+    font-size: min(24.5vw, 21.6svh);
+  }
+  .kn-r1 {
+    font-size: min(8.4vw, 7.2svh);
+  }
+  .kn-r2 {
+    font-size: min(5.6vw, 4.8svh);
+  }
+}
+/* telefon: guziki nie dotykają brzegów ekranu (włoskie etykiety są najdłuższe), w razie czego łamią się w dwa rzędy */
+@media (max-width: 520px) {
+  .kn-akcje {
+    gap: 12px;
+    padding-inline: 16px;
+  }
+  .kn-start .kn-akcje .btn {
+    padding: 0 18px;
+    font-size: 16px;
+  }
+}
+/* włoskie etykiety są dłuższe: mniejszy oddech w guzikach, żeby stały w jednym rzędzie */
+@media (max-width: 520px) {
+  .kn-akcje:lang(it) {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .kn-start .kn-akcje:lang(it) .btn {
+    padding: 0 15px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 380px) {
+  .kn-akcje {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+  .kn-start .kn-akcje .btn {
+    padding: 0 15px;
+    font-size: 15px;
+  }
+}
+/* małe okno leżące na boku (np. 840 x 530, tablet, telefon bokiem): napisy i guziki w lewej kolumnie, okulary obok nich,
+   wszystko między górnym menu a stałym dolnym paskiem */
+@media (min-width: 640px) and (max-width: 900px) and (min-aspect-ratio: 19/20), (min-width: 560px) and (max-height: 480px) {
+  .kn-start {
+    min-height: 500px;
+  }
+  .kn-uklad {
+    align-items: flex-start;
+    text-align: left;
+    justify-content: center;
+    padding: 84px 0 calc(var(--dol-dol, 18px) + 62px + 14px) var(--margines);
+  }
+  .kn-uklad::after {
+    content: none;
+  }
+  .kn-h1 {
+    font-size: min(13.2vw, 21svh);
+  }
+  .kn-start .kn-r1 {
+    font-size: min(4.5vw, 8svh);
+    margin-top: 0.5em;
+  }
+  .kn-start .kn-r2 {
+    font-size: min(3.3vw, 6svh);
+  }
+  .kn-start .kn-r3 {
+    font-size: clamp(15px, 2.2vw, 18px);
+  }
+  .kn-start .kn-rzad {
+    padding-left: 0;
+  }
+  .kn-akcje {
+    order: 0;
+    margin-top: 20px;
+    padding-inline: 0;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+  .kn-start .kn-akcje .btn {
+    min-height: 50px;
+    padding: 0 18px;
+    font-size: 16px;
+  }
+}
+/* telefon bokiem: ta sama kolumna, ciaśniej */
+@media (min-width: 560px) and (max-height: 480px) {
+  .kn-start {
+    min-height: 350px;
+  }
+  .kn-h1 {
+    font-size: min(13.2vw, 17svh);
+  }
+  .kn-start .kn-r1 {
+    font-size: min(4.5vw, 7svh);
+    margin-top: 0.4em;
+  }
+  .kn-start .kn-r2 {
+    font-size: min(3.3vw, 5.4svh);
+  }
+  .kn-start .kn-r3 {
+    font-size: 15px;
+    margin-top: 2px;
+  }
+  .kn-akcje {
+    margin-top: 10px;
+  }
+  .kn-start .kn-akcje .btn {
+    min-height: 44px;
+  }
+}
+
+/* ================= Nowości: mur zdjęć, który płynie ================= */
+.kn-nowosci {
+  position: relative;
+  padding: clamp(80px, 10vw, 150px) 0 clamp(50px, 7vw, 100px);
+  overflow-x: clip;
+}
+.kn-glowa-n {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 22px 40px;
+  margin-bottom: clamp(26px, 3.6vw, 50px);
+}
+.kn-nowosci h2 {
+  font-size: clamp(48px, 6.6vw, 116px);
+}
+.kn-glowa-n .lead {
+  margin-top: 18px;
+  max-width: 24em;
+}
+/* mur: układ w procentach z mur-uklad.ts (zmienne z liczbą kolumn na końcu), więc wysokość jest znana przed zdjęciami.
+   Szerokość jak nagłówek (.wrap). Progi te same co kolumnyDla(). */
+.nm {
+  position: relative;
+  aspect-ratio: var(--ar2);
+}
+.nm-k {
+  position: absolute;
+  display: var(--p2, block);
+  left: var(--x2);
+  top: var(--y2);
+  width: var(--w2);
+  height: var(--h2);
+  --rk: var(--r2);
+  will-change: transform;
+}
+@media (min-width: 640px) {
+  .nm {
+    aspect-ratio: var(--ar3);
+  }
+  .nm-k {
+    display: var(--p3, block);
+    left: var(--x3);
+    top: var(--y3);
+    width: var(--w3);
+    height: var(--h3);
+    --rk: var(--r3);
+  }
+}
+@media (min-width: 1100px) {
+  .nm {
+    aspect-ratio: var(--ar4);
+  }
+  .nm-k {
+    display: var(--p4, block);
+    left: var(--x4);
+    top: var(--y4);
+    width: var(--w4);
+    height: var(--h4);
+    --rk: var(--r4);
+  }
+}
+@media (min-width: 1680px) {
+  .nm {
+    aspect-ratio: var(--ar5);
+  }
+  .nm-k {
+    display: var(--p5, block);
+    left: var(--x5);
+    top: var(--y5);
+    width: var(--w5);
+    height: var(--h5);
+    --rk: var(--r5);
+  }
+}
+/* wejście (fala) i uniesienie pod kursorem są na szkle; pole najechania (.nm-k) stoi, więc kafel nie drga przy krawędzi */
+.nm-rama.glass {
+  width: 100%;
+  height: 100%;
+  --r: var(--rk);
+  --ring: 1.6px;
+  transition:
+    opacity 0.9s var(--out),
+    translate 0.8s var(--out),
+    scale 1.3s var(--out);
+}
+.nm-k[data-wchodzi] .nm-rama {
+  transition:
+    opacity 0.9s var(--out) var(--d, 0s),
+    translate 1.3s var(--out) var(--d, 0s),
+    scale 1.3s var(--out) var(--d, 0s);
+}
+.nm[data-fala] .nm-k:not([data-jest]) .nm-rama {
+  opacity: 0;
+  translate: 0 64px;
+  scale: 0.94;
+}
+.nm-rama.glass > .g-pane {
+  display: none;
+}
+.nm-rama.glass.solid > .g-blask {
+  z-index: 2;
+  opacity: calc(var(--bi, 0.55) * 0.2);
+}
+.nm-rama.glass > .g-shadow {
+  opacity: 0.13;
+  transform: translateY(14px);
+  transition:
+    opacity 0.8s var(--out),
+    transform 0.8s var(--out);
+}
+.nm-b {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.nm-b:focus-visible {
+  outline: none;
+}
+.nm-foto {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: linear-gradient(160deg, #dedcd7, #c5c2bc);
+}
+.nm-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+  scale: 1.08;
+  will-change: translate;
+  transition: scale 1s var(--out);
+}
+.nm[data-fala] .nm-k:not([data-jest]) .nm-foto img {
+  scale: 1.32;
+}
+.nm-k[data-wchodzi] .nm-foto img {
+  transition: scale 1.9s var(--out) var(--d, 0s);
+}
+.nm-foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(112deg, transparent 38%, rgb(255 255 255 / 0.22) 50%, transparent 62%);
+  transform: translateX(-110%);
+  transition: transform 1.4s var(--out);
+  pointer-events: none;
+}
+/* podpis: jasna tabliczka wsuwa się od dołu, nazwa i reszta dojeżdżają tuż za nią */
+.nm-info {
+  position: absolute;
+  z-index: 3;
+  left: 10px;
+  bottom: 10px;
+  max-width: calc(100% - 20px);
+  display: grid;
+  gap: 3px;
+  /* przeglądarka w telefonie nie powiększa sama jednego z wierszy */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  padding: 9px 15px 10px 13px;
+  border-radius: 17px;
+  background: linear-gradient(155deg, rgb(252 251 249 / 0.93), rgb(241 240 236 / 0.88));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.75),
+    0 0 0 0.5px rgb(22 21 20 / 0.14),
+    0 12px 26px -10px rgb(22 21 20 / 0.32);
+  color: var(--tusz);
+  pointer-events: none;
+  translate: 0 calc(100% + 18px);
+  opacity: 0;
+  transition:
+    translate 0.75s var(--out),
+    opacity 0.35s;
+}
+.nm-info > * {
+  transition:
+    translate 0.8s var(--out),
+    opacity 0.5s;
+}
+.nm-info b {
+  font-weight: 600;
+  font-size: calc(15px * var(--tekst));
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  translate: 0 6px;
+}
+.nm-pod {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: calc(13px * var(--tekst));
+  line-height: 1.3;
+  color: var(--cicho);
+  translate: 0 9px;
+  opacity: 0.4;
+}
+.nm-pod i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(22 21 20 / 0.22);
+}
+.nm-kol {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* większy tekst (aA): gdy kolor i cena nie mieszczą się w rzędzie, cena schodzi niżej, zamiast ucinać kolor */
+html[data-tekst="duzy"] .nm-pod {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.nm-cena {
+  margin-left: auto;
+  padding-left: 8px;
+  font-weight: 600;
+  color: var(--tusz);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* fokus z klawiatury: obrys tym samym narożnikiem, odsunięty o stałe 6 px, rysuje się dookoła */
+.nm-rama.glass > .nm-fokus {
+  position: absolute;
+  z-index: 4;
+  left: -6px;
+  top: -6px;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+}
+.nm-fokus path {
+  fill: none;
+  stroke: var(--tusz);
+  stroke-width: 2.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.9s var(--out),
+    opacity 0.25s;
+}
+.nm-b:focus-visible + .nm-fokus path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+.nm-b:focus-visible .nm-info,
+.nm-b:focus-visible .nm-info > * {
+  translate: none;
+  opacity: 1;
+}
+.nm-k:has(.nm-b:focus-visible) .nm-rama {
+  translate: 0 -8px;
+}
+.nm-k:has(.nm-b:focus-visible) .nm-rama > .g-shadow {
+  opacity: 0.27;
+  transform: translateY(26px);
+}
+@media (hover: hover) {
+  .nm-k:hover .nm-info,
+  .nm-k:hover .nm-info > * {
+    translate: none;
+    opacity: 1;
+  }
+  .nm-k:hover .nm-info b {
+    transition-delay: 0.04s;
+  }
+  .nm-k:hover .nm-pod {
+    transition-delay: 0.1s;
+  }
+  .nm-k:hover .nm-rama {
+    translate: 0 -8px;
+  }
+  .nm-k:hover .nm-rama > .g-shadow {
+    opacity: 0.27;
+    transform: translateY(26px);
+  }
+  .nm-k:hover .nm-foto img {
+    scale: 1.14;
+  }
+  .nm-k:hover .nm-foto::after {
+    transform: translateX(110%);
+  }
+}
+.nm-k:has(.nm-b:active) .nm-rama {
+  translate: 0 -3px;
+  transition-duration: 0.2s;
+}
+/* dotyk: podpis widać zawsze */
+@media (hover: none) {
+  .nm-info,
+  .nm-info b,
+  .nm-info .nm-pod {
+    translate: none;
+    opacity: 1;
+    transition: none;
+  }
+}
+@media (max-width: 639px) {
+  .nm-info {
+    left: 7px;
+    bottom: 7px;
+    max-width: calc(100% - 14px);
+    gap: 4px;
+    padding: 8px 12px 9px 10px;
+    border-radius: 14px;
+  }
+  /* długa nazwa łamie się na dwa wiersze, zamiast się ucinać */
+  .nm-info b {
+    font-size: calc(13.5px * var(--tekst));
+    line-height: 1.3;
+    white-space: normal;
+    overflow: visible;
+    text-wrap: balance;
+  }
+  .nm-pod {
+    font-size: calc(12px * var(--tekst));
+    line-height: 1.35;
+    gap: 5px;
+  }
+  .nm-pod i {
+    width: 8px;
+    height: 8px;
+  }
+  .nm-cena {
+    padding-left: 5px;
+  }
+}
+/* mysz: kafle mają własne warstwy tylko wtedy, gdy mur jest przy ekranie i płynie (mur.tsx: data-plynie) */
+.nm:not([data-plynie]) .nm-k,
+.nm:not([data-plynie]) .nm-foto img {
+  will-change: auto;
+}
+/* dotyk: mur jedzie ze stroną (mur.tsx nie płynie), więc kafle nie potrzebują własnych warstw */
+@media (pointer: coarse) {
+  .nm-k,
+  .nm-foto img {
+    will-change: auto;
+  }
+  .nm-rama.glass.solid {
+    box-shadow: 0 14px 40px rgb(0 0 0 / 0.13);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nm-rama.glass,
+  .nm-b,
+  .nm-info,
+  .nm-info > *,
+  .nm-foto img,
+  .nm-foto::after,
+  .nm-fokus path {
+    transition: none !important;
+  }
+  .nm-k .nm-foto img {
+    scale: 1.03 !important;
+  }
+  .nm-k .nm-foto::after {
+    display: none;
+  }
+}
+
+/* ================= Litery: krótko przypięta tablica, film i hasła grają same (tablica.ts) ================= */
+.kn-litery {
+  position: relative;
+}
+/* wysokości w svh: pasek przeglądarki na telefonie nie zmienia długości przypięcia.
+   Przypięcie to 80svh (kilka ząbków kółka, jedno machnięcie palcem): przy zwykłym przewijaniu bez postoju film zdąży dojść
+   do ostrej tablicy, a pustej drogi po nim prawie nie ma.
+   W pionie: menu, tablica, --sc2-luka, bańka z hasłem, --sc2-odstep, stały dolny pasek. Tablica bierze resztę. */
+.kn-sc2 {
+  position: relative;
+  height: 180svh;
+  --sc2-gora: clamp(106px, 15svh, 156px);
+  --sc2-pasek: calc(var(--dol-dol, 18px) + 62px);
+  --sc2-luka: clamp(22px, 4svh, 46px);
+  --sc2-odstep: clamp(16px, 2.8svh, 32px);
+  --sc2-fs: min(5.2vw, 6.6svh, 84px);
+  --sc2-b: calc(var(--sc2-fs) * 1.9);
+}
+.kn-sc2-przyp {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sc2-luka);
+  padding: var(--sc2-gora) var(--margines) calc(var(--sc2-pasek) + var(--sc2-odstep));
+  overflow: clip;
+}
+/* ramka bierze całą wysokość, jaka zostaje między menu a hasłem */
+.kn-sc2-ramka {
+  position: relative;
+  flex: none;
+  width: min(88vw, 100svh - var(--sc2-gora) - var(--sc2-luka) - var(--sc2-b) - var(--sc2-odstep) - var(--sc2-pasek));
+  aspect-ratio: 1;
+  --r: 48px;
+  border-radius: 48px;
+  overflow: hidden;
+  background: #f3f3ef;
+  opacity: 0;
+  transition: opacity 0.9s var(--out);
+}
+.kn-sc2-ramka[data-sq] {
+  border-radius: 0;
+}
+.kn-sc2[data-plansza] .kn-sc2-ramka {
+  opacity: 1;
+}
+.kn-sc2-pl {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.kn-sc2-pl > img,
+.kn-sc2-ramka > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.kn-sc2-pl .kn-sc2-ostre {
+  opacity: 0;
+}
+/* telefon, scena daleko od ekranu (tablica.ts): nic się nie maluje, hasła zostają dla czytników */
+.kn-sc2[data-spi] :is(.kn-sc2-pl, .kn-sc2-ramka > canvas, .kn-sc2-szklo) {
+  visibility: hidden;
+}
+.kn-sc2[data-spi] .kn-sc2-przyp {
+  position: relative;
+}
+/* dotyk: przypięta scena maluje się po sąsiednich sekcjach. Wcześniej była pod nimi i każda następna sekcja dostawała
+   własną warstwę wysoką na kilka ekranów (w sumie ponad 160 MB) */
+@media (pointer: coarse) {
+  .kn-litery {
+    z-index: 1;
+  }
+}
+
+/* bańka: pole ma stały rozmiar (najdłuższe hasło i oddech), szkło w środku rysuje banka.ts */
+.kn-sc2-banka {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: var(--sc2-b);
+  padding: 0 calc(var(--sc2-fs) * 0.75);
+  border-radius: 999px;
+  isolation: isolate;
+  opacity: 0;
+  transition: opacity 0.9s var(--out) 0.15s;
+}
+.kn-sc2[data-plansza] .kn-sc2-banka {
+  opacity: 1;
+}
+.kn-sc2-dalej {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+.kn-sc2-hasla { pointer-events: none; }
+.kn-sc2-h span, .kn-sc2-lista a {
+  pointer-events: auto;
+  text-decoration: underline;
+  text-decoration-thickness: .045em;
+  text-underline-offset: .13em;
+}
+.kn-sc2-dalej:focus-visible, .kn-sc2-h:focus-visible {
+  outline-offset: 10px;
+}
+.kn-sc2-szklo {
+  position: absolute;
+  inset: -24px;
+  z-index: -1;
+  pointer-events: none;
+}
+.kn-sc2-szklo > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+.kn-sc2-cien {
+  filter: blur(20px);
+  opacity: 0.15;
+  transform: translateY(16px);
+}
+/* pole szkła jest o 24 px większe niż pole bańki, bo fale i przestrzelenie wychodzą kilka pikseli poza nie */
+.kn-sc2-tafla {
+  background: linear-gradient(155deg, rgb(255 255 255 / 0.86), rgb(246 245 242 / 0.6) 45%, rgb(255 255 255 / 0.78));
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(16px) saturate(1.35);
+}
+.kn-sc2-blask {
+  mix-blend-mode: plus-lighter;
+  opacity: 0.5;
+  background: radial-gradient(46% 90% at 26% 4%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.3) 40%, rgb(255 255 255 / 0) 76%);
+}
+@media (pointer: coarse) {
+  .kn-sc2-tafla {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .kn-sc2-blask {
+    mix-blend-mode: normal;
+  }
+}
+.kn-sc2-krawedz path {
+  fill: none;
+}
+.kn-sc2-krawedz .kn-sc2-kr {
+  stroke: rgb(22 21 20 / 0.2);
+  stroke-width: 1;
+}
+.kn-sc2-krawedz .kn-sc2-rant {
+  stroke: url("#kn-sc2-tecza");
+  stroke-width: 4.4;
+}
+/* hasła w jednym miejscu; widać jedno albo dwa w trakcie przemiany */
+.kn-sc2-hasla {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: max-content;
+  height: 100%;
+  font-size: var(--sc2-fs);
+}
+.kn-sc2-h {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-family: var(--font-szeryf);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  font-size: 1em;
+  line-height: 1;
+  letter-spacing: -0.026em;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--tusz);
+}
+.kn-sc2-h span {
+  display: inline-block;
+}
+.kn-sc2-h + .kn-sc2-h {
+  opacity: 0;
+  visibility: hidden;
+}
+.kn-sc2-h span + span,
+.kn-sc2-lista em {
+  font-style: italic;
+  color: var(--beton);
+}
+/* kursywa haseł z małego pliku (src/app/fonty.ts), ten sam krój co Fraunces; znaki spoza niego biorą zwykły stos.
+   Lista dla czytnika to te same hasła (bez ruchu widać ją zamiast warstw) */
+.kn-sc2-h span + span,
+.kn-sc2-lista em {
+  font-family: var(--font-fraunces-kursywa), var(--font-szeryf);
+}
+.kn-sc2-lista {
+  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.kn-sc2-filtry {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+/* telefon: hasło w dwóch wierszach, wyższa bańka */
+@media (max-width: 640px) {
+  .kn-sc2 {
+    --sc2-luka: clamp(24px, 5svh, 48px);
+    --sc2-odstep: clamp(18px, 3svh, 34px);
+    --sc2-fs: min(8.1vw, 5.6svh);
+    --sc2-b: calc(var(--sc2-fs) * 3.1);
+  }
+  .kn-sc2-ramka {
+    width: min(90vw, 100svh - var(--sc2-gora) - var(--sc2-luka) - var(--sc2-b) - var(--sc2-odstep) - var(--sc2-pasek));
+    --r: 36px;
+    border-radius: 36px;
+  }
+  .kn-sc2-h span {
+    display: block;
+    width: fit-content;
+    margin-inline: auto;
+  }
+}
+/* niskie okno na boku (840 x 530, telefon bokiem): tablica po lewej, bańka obok niej */
+@media (min-width: 560px) and (max-height: 600px) {
+  .kn-sc2 {
+    --sc2-gora: clamp(88px, 17.2svh, 94px);
+    --sc2-odstep: clamp(14px, 4.4svh, 26px);
+    --sc2-luka: clamp(22px, 4.4vw, 60px);
+    --sc2-fs: min(4.1vw, 9svh);
+    --sc2-b: calc(var(--sc2-fs) * 3.1);
+  }
+  .kn-sc2-przyp {
+    flex-direction: row;
+  }
+  .kn-sc2-ramka {
+    width: min(44vw, 100svh - var(--sc2-gora) - var(--sc2-odstep) - var(--sc2-pasek));
+    --r: 34px;
+    border-radius: 34px;
+  }
+  .kn-sc2-h span {
+    display: block;
+    width: fit-content;
+    margin-inline: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kn-sc2 {
+    height: auto;
+  }
+  .kn-sc2-przyp {
+    position: relative;
+    height: auto;
+    gap: 40px;
+    padding-bottom: 60px;
+  }
+  .kn-sc2-ramka {
+    width: min(88vw, 70svh);
+  }
+  .kn-sc2-pl .kn-sc2-mgla {
+    opacity: 0;
+  }
+  .kn-sc2-pl .kn-sc2-ostre {
+    opacity: 1;
+  }
+  .kn-sc2-dalej,
+  .kn-sc2-hasla,
+  .kn-sc2-szklo {
+    display: none;
+  }
+  .kn-sc2-przyp {
+    flex-direction: column;
+  }
+  .kn-sc2-banka {
+    height: auto;
+    padding: 0;
+  }
+  .kn-sc2-lista {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    display: grid;
+    gap: 0.35em;
+    text-align: center;
+    font: 400 clamp(26px, 3.4vw, 52px) / 1.1 var(--font-szeryf);
+    letter-spacing: -0.02em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kz-podpis button,
+  .kz-podpis .ikona {
+    transition: none;
+  }
+}

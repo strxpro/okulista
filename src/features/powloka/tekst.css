@@ -1,0 +1,183 @@
+/*
+ * Przełącznik aA (tekst-przelacznik.tsx) i przejście przy zmianie wielkości tekstu (tekst-zmiana.ts).
+ * Komputer i tablet: w pigułce języków w prawym górnym rogu (.pw-jezyk), przed językami, za cienką kreską.
+ * Telefon (do 560 px): rząd na dole rozwijanej listy, nad językami, na całą szerokość (.pw-aa-m).
+ * Litery i znacznik nie rosną razem z tekstem: to ikona, a pigułka ma zostać tej samej wielkości.
+ * Stan rysuje html[data-tekst], nie React: zapamiętany duży tekst stoi od pierwszej klatki, bez przeskoku po hydratacji.
+ */
+.tabs .pw-aa {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  font-size: 16px;
+  color: var(--color-cicho);
+}
+.pw-aa > span {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  font-family: var(--font-szeryf);
+  font-optical-sizing: auto;
+  font-weight: 500;
+  line-height: 1;
+  transition: color 0.3s;
+}
+/* jedna linia bazowa: w wierszu o wysokości 1em linia bazowa leży 0,36em pod środkiem (Fraunces), więc małe "a"
+   schodzi o 0,36 * (24 - 17) px, a duże "A" stoi optycznie na środku pigułki */
+.pw-aa > [data-v="a"] {
+  font-size: 17px;
+  translate: 0 1px;
+}
+.pw-aa > [data-v="A"] {
+  font-size: 20px;
+}
+html:not([data-tekst="duzy"]) .pw-aa > [data-v="a"],
+html[data-tekst="duzy"] .pw-aa > [data-v="A"] {
+  color: var(--color-tusz);
+}
+@media (hover: hover) {
+  html:not([data-tekst="duzy"]) .pw-aa:hover > [data-v="A"],
+  html[data-tekst="duzy"] .pw-aa:hover > [data-v="a"] {
+    color: var(--color-grafit);
+  }
+}
+/* znacznik: ta sama kropla co pod wybranym językiem; jedzie o własną szerokość pod drugą literę i w biegu się wyciąga */
+.pw-aa-z {
+  position: absolute !important;
+  z-index: 0 !important;
+  inset: 0 auto 0 0;
+  width: 40px;
+  border-radius: 25px;
+  background: linear-gradient(#fff, #f6f5f2);
+  box-shadow:
+    0 1px 1px rgb(255 255 255 / 0.9) inset,
+    0 6px 16px rgb(22 21 20 / 0.16),
+    0 1px 3px rgb(22 21 20 / 0.18);
+  pointer-events: none;
+  transition: translate 0.5s var(--ease-expo);
+}
+html[data-tekst="duzy"] .pw-aa-z {
+  translate: 100% 0;
+}
+/* telefon: wybór (data-aa-cel) wyprzedza przeliczenie układu o dwie klatki, więc znacznik i litery idą za wyborem */
+html[data-aa-cel="duzy"] .pw-aa-z {
+  translate: 100% 0;
+}
+html[data-aa-cel="zwykly"] .pw-aa-z {
+  translate: 0 0;
+}
+html[data-aa-cel="duzy"] .pw-aa > [data-v="A"],
+html[data-aa-cel="zwykly"] .pw-aa > [data-v="a"] {
+  color: var(--color-tusz);
+}
+html[data-aa-cel="duzy"] .pw-aa > [data-v="a"],
+html[data-aa-cel="zwykly"] .pw-aa > [data-v="A"] {
+  color: var(--color-cicho);
+}
+html[data-aa] .pw-aa-z,
+html[data-aa-cel] .pw-aa-z {
+  animation: pw-aa-ciag 0.5s var(--ease-expo);
+}
+@keyframes pw-aa-ciag {
+  30% {
+    scale: 1.3 0.9;
+  }
+}
+/* kreska między aA a językami */
+.pw-kreska {
+  align-self: center;
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: var(--color-linia);
+}
+
+/* ---------- przejście przy zmianie wielkości tekstu ----------
+   Nazwy tylko na czas przejścia (html[data-aa]): stałe warstwy przechodzą w miejscu, reszta strony to jeden obraz,
+   który rośnie albo maleje od wiersza, który się czyta (--aa-y). Sam przełącznik zostaje żywy, bez przenikania:
+   jego znacznik jedzie po swojemu (ukryte warstwy, np. drugi przełącznik w zwiniętej liście, nie biorą udziału). */
+html[data-aa] .pw-menu {
+  view-transition-name: pw-aa-menu;
+}
+html[data-aa] .pw-jezyk {
+  view-transition-name: pw-aa-ust;
+}
+html[data-aa] .pw-aa {
+  view-transition-name: pw-aa-przel;
+}
+html[data-aa] .pw-dol {
+  view-transition-name: pw-aa-dol;
+}
+html[data-aa] .cz-kropla {
+  view-transition-name: pw-aa-czat;
+}
+html[data-aa]::view-transition-group(*) {
+  animation-duration: 0.48s;
+  animation-timing-function: var(--ease-expo);
+}
+html[data-aa]::view-transition-old(root),
+html[data-aa]::view-transition-new(root) {
+  animation-duration: 0.48s;
+  animation-timing-function: var(--ease-expo);
+  transform-origin: 50% var(--aa-y, 38vh);
+}
+/* stary obraz gaśnie szybciej niż wchodzi nowy: krócej widać oba naraz */
+html[data-aa]::view-transition-old(root) {
+  animation-duration: 0.3s;
+}
+html[data-aa="duzy"]::view-transition-old(root) {
+  animation-name: pw-aa-stare-w;
+}
+html[data-aa="duzy"]::view-transition-new(root) {
+  animation-name: pw-aa-nowe-w;
+}
+html[data-aa="zwykly"]::view-transition-old(root) {
+  animation-name: pw-aa-stare-z;
+}
+html[data-aa="zwykly"]::view-transition-new(root) {
+  animation-name: pw-aa-nowe-z;
+}
+html[data-aa]::view-transition-old(pw-aa-przel) {
+  display: none;
+}
+html[data-aa]::view-transition-new(pw-aa-przel),
+html[data-aa]::view-transition-group(pw-aa-przel) {
+  animation: none;
+}
+@keyframes pw-aa-stare-w {
+  to {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+}
+@keyframes pw-aa-nowe-w {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@keyframes pw-aa-stare-z {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@keyframes pw-aa-nowe-z {
+  from {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pw-aa-z {
+    transition: none;
+  }
+  html[data-aa] .pw-aa-z,
+  html[data-aa-cel] .pw-aa-z {
+    animation: none;
+  }
+}

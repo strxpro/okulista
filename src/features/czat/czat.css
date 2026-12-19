@@ -1,0 +1,1328 @@
+/*
+ * Czat AI (przeniesione z rozpiski, czat.css; przedrostek cz-): kropla z jasnego szkła (ten sam materiał co lupa),
+ * skóra ze szkła, która z niej wyrasta, okno rozmowy. Na telefonie arkusz od dołu. W panelu wszystko w rogu panelu.
+ */
+
+/* ---------- kropla ---------- */
+.cz-kropla {
+  position: fixed;
+  z-index: 47;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--tusz);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    translate 0.7s var(--out),
+    opacity 0.4s,
+    scale 0.55s var(--out);
+}
+/* telefon: w jednym rzędzie z kontaktem i lupą (grupa odsuwa się w lewo o pół kropli, powloka.css), niczego nie zasłania */
+@media (max-width: 560px) {
+  .cz-strona .cz-kropla {
+    right: auto;
+    left: calc(50% + var(--dol-w, 248px) / 2 - 25px);
+  }
+}
+/* bardzo wąski ekran: w rzędzie nie ma miejsca, kropla stoi nad nim przy prawej krawędzi */
+@media (max-width: 317px) {
+  .cz-strona .cz-kropla {
+    right: max(16px, env(safe-area-inset-right));
+    left: auto;
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 76px);
+  }
+}
+.cz-kropla:active {
+  scale: 0.94;
+  transition-duration: 0.12s;
+}
+.cz-kropla:focus-visible {
+  outline-offset: 6px;
+  border-radius: 50%;
+}
+
+/* szkło kropli: pole 100 x 100 wokół przycisku, kształt (path) ustawia kropla.ts co klatkę. Wartości jak .g-pane, .g-ring, .g-blask i .g-shadow lupy. */
+.cz-sz {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100px;
+  height: 100px;
+  margin: -50px 0 0 -50px;
+  pointer-events: none;
+  isolation: isolate;
+}
+.cz-sz > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100px;
+  height: 100px;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+}
+.cz-sz-cien {
+  z-index: -2;
+  filter: blur(20px);
+  opacity: 0.15;
+  transform: translateY(16px);
+}
+.cz-sz-cien path {
+  fill: #000;
+}
+.cz-sz-tafla {
+  z-index: -1;
+  clip-path: circle(31px);
+  background: linear-gradient(155deg, rgb(250 249 247 / 0.9), rgb(238 237 233 / 0.78) 45%, rgb(250 249 247 / 0.86));
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(16px) saturate(1.35);
+}
+/* blask: ta sama plama światła co na lupie, przeliczona z pola 62 px na kroplę w polu 100 px */
+.cz-sz-blask {
+  z-index: 0;
+  clip-path: circle(31px);
+  mix-blend-mode: plus-lighter;
+  opacity: calc(var(--bi, 0.55) * 0.3);
+  background: radial-gradient(
+    43% 65% at calc(19% + var(--bx, 32%) * 0.62) calc(19% + var(--by, 8%) * 0.62),
+    rgb(255 255 255 / 0.95),
+    rgb(255 255 255 / 0.34) 34%,
+    rgb(255 255 255 / 0.08) 58%,
+    rgb(255 255 255 / 0) 76%
+  );
+}
+@media (pointer: coarse) {
+  .cz-sz-blask {
+    mix-blend-mode: normal;
+  }
+}
+.cz-sz-obw {
+  z-index: 3;
+}
+.cz-sz-obw path {
+  fill: none;
+}
+.cz-sz-kr {
+  stroke: rgb(22 21 20 / 0.2);
+  stroke-width: 1;
+}
+.cz-sz-rant {
+  stroke-width: 3.2;
+}
+.cz-sz-mid {
+  stop-color: rgb(255 255 255 / 0.45);
+}
+
+/* znak: dwa szkła i iskra. W spoczynku stoi, gdy asystent myśli, obraca się powoli (kropla.ts) */
+.cz-glif {
+  position: relative;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+}
+.cz-glif svg {
+  grid-area: 1/1;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+  transition:
+    opacity 0.35s,
+    transform 0.7s var(--out),
+    filter 0.35s;
+}
+.cz-ik {
+  transform-origin: 50% 55%;
+}
+.cz-ik .cz-ik-iskra {
+  fill: currentColor;
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cz-strz {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+  filter: blur(3px);
+}
+.cz.otwarte:not(.cz-arkusz) .cz-kropla .cz-ik {
+  opacity: 0;
+  transform: scale(0.55) rotate(40deg);
+  filter: blur(3px);
+}
+.cz.otwarte:not(.cz-arkusz) .cz-kropla .cz-strz {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.cz-nowe {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--zielen);
+  box-shadow: 0 0 0 2.5px var(--tynk);
+  scale: 0;
+  transition: scale 0.45s var(--out);
+}
+.cz-nowe.on {
+  scale: 1;
+}
+.cz.schowane .cz-kropla {
+  translate: 0 120px;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-width: 560px) {
+  :root[data-odslon] .cz-strona:not(.otwarte) .cz-kropla:not(:focus-visible) {
+    translate: 0 120px;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+.cz-strona.otwarte.cz-arkusz .cz-kropla {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- skóra i okno ---------- */
+.cz .cz-skora {
+  position: fixed;
+  z-index: 56;
+  display: none;
+  pointer-events: none;
+  --r: 34px;
+  --frost: 4;
+}
+.cz .cz-skora[data-widac] {
+  display: block;
+}
+.cz .cz-skora > .g-pane {
+  background: linear-gradient(155deg, rgb(255 255 255 / 0.92), rgb(246 245 242 / 0.87) 48%, rgb(250 249 247 / 0.9));
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  backdrop-filter: blur(22px) saturate(1.3);
+}
+.cz .cz-skora > .g-shadow {
+  opacity: 0.24;
+  filter: blur(26px);
+  transform: translateY(18px);
+}
+.cz-okno {
+  position: fixed;
+  z-index: 57;
+  display: none;
+  flex-direction: column;
+  color: var(--tusz);
+  overflow: hidden;
+  border-radius: var(--r, 34px);
+}
+.cz-okno[data-widac] {
+  display: flex;
+}
+/* arkusz na telefonie przykrywa też dolny pasek z lupą (z 60), ale zostaje pod podglądem oprawki (65) */
+.cz-arkusz .cz-skora {
+  z-index: 61;
+}
+.cz-arkusz .cz-okno {
+  z-index: 62;
+}
+.cz-arkusz .cz-mgla {
+  z-index: 59;
+}
+.cz-mgla {
+  position: fixed;
+  inset: 0;
+  z-index: 54;
+  display: none;
+  background: rgb(229 228 225 / 0.52);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+/* dotyk: pod oknem strona stoi, więc zamiast rozmycia gęstsza mgła i gęstsza tafla (rozmycie liczyło się w każdej klatce wyrastania) */
+@media (pointer: coarse) {
+  .cz-mgla {
+    background: rgb(229 228 225 / 0.84);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .cz .cz-skora > .g-pane {
+    background: linear-gradient(155deg, rgb(255 255 255 / 0.985), rgb(246 245 242 / 0.975) 48%, rgb(250 249 247 / 0.98));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.cz-mgla[data-widac] {
+  display: block;
+}
+.cz-mgla.on {
+  opacity: 1;
+}
+.cz-mgla,
+.cz-arkusz .cz-glowa {
+  touch-action: none;
+}
+.cz-arkusz .cz-okno {
+  border-radius: 30px 30px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+/* telefon: cały tytuł i zdanie "nie człowiek" muszą się zmieścić */
+.cz-arkusz .cz-glowa {
+  gap: 10px;
+}
+.cz-arkusz .cz-ikb + .cz-ikb {
+  margin-left: -8px;
+}
+.cz.cz-arkusz .cz-okno .cz-nazwa h2 {
+  font-size: 24px;
+}
+.cz-arkusz .cz-pod {
+  white-space: normal;
+}
+
+.cz-glowa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 12px 10px 18px;
+  flex: none;
+}
+/* znak w nagłówku: małe jasne szkło jak kropla, z tą samą krawędzią z tęczą */
+.cz-znak {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--tusz);
+  background: linear-gradient(155deg, rgb(252 251 249 / 0.98), rgb(236 235 231 / 0.94) 48%, rgb(250 249 247 / 0.97));
+  box-shadow:
+    0 0 0 0.75px rgb(22 21 20 / 0.2),
+    0 6px 14px rgb(22 21 20 / 0.1);
+}
+.cz-znak::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 1.5px;
+  background: linear-gradient(
+    135deg,
+    #fff 12%,
+    #ff9a3d 16%,
+    #3f8cff 19%,
+    rgb(255 255 255 / 0.45) 26%,
+    rgb(255 255 255 / 0.22) 50%,
+    rgb(255 255 255 / 0.45) 74%,
+    #3f8cff 81%,
+    #ff9a3d 84%,
+    #fff 88%
+  );
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+}
+.cz-znak svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.cz-nazwa {
+  flex: 1;
+  min-width: 0;
+}
+.cz .cz-okno .cz-nazwa h2 {
+  font-size: 27px;
+  line-height: 1.05;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cz-pod {
+  font-size: calc(13px * var(--tekst));
+  line-height: 1.3;
+  color: var(--cicho);
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* większy tekst (aA): zdanie "nie człowiek" nie może zniknąć pod wielokropkiem, więc łamie się jak na telefonie */
+html[data-tekst="duzy"] .cz-pod {
+  white-space: normal;
+}
+.cz-ikb {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--cicho);
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.cz-ikb .ikona {
+  width: 20px;
+  height: 20px;
+}
+.cz-ikb:hover {
+  background: rgb(22 21 20 / 0.07);
+  color: var(--tusz);
+}
+
+/* ---------- wiadomości ---------- */
+.cz-lista {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(22 21 20 / 0.22) transparent;
+  -webkit-mask-image: linear-gradient(transparent, #000 12px, #000 calc(100% - 12px), transparent);
+  mask-image: linear-gradient(transparent, #000 12px, #000 calc(100% - 12px), transparent);
+}
+.cz-lista:focus-visible {
+  outline-offset: -4px;
+}
+.cz-m {
+  flex: none;
+  min-width: 0;
+}
+.cz-bot {
+  align-self: flex-start;
+  max-width: 94%;
+  font-size: calc(16px * var(--tekst));
+  line-height: 1.52;
+  text-wrap: pretty;
+}
+.cz-bot p + p {
+  margin-top: 0.55em;
+}
+.cz-bot a {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cz-bot b {
+  font-weight: 600;
+}
+.cz-ja {
+  align-self: flex-end;
+  max-width: 84%;
+  background: var(--tusz);
+  color: #f4f3f0;
+  padding: 10px 16px;
+  border-radius: 21px 21px 6px 21px;
+  font-size: calc(16px * var(--tekst));
+  line-height: 1.45;
+  transform-origin: 100% 100%;
+  overflow-wrap: anywhere;
+}
+.cz-akcja {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(13px * var(--tekst));
+  line-height: 1.35;
+  text-align: center;
+  color: var(--cicho);
+  padding: 2px 0;
+}
+.cz-akcja::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--zielen);
+}
+.cz-blad p {
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+}
+.cz-blad p::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--czerwien);
+  translate: 0 -2px;
+}
+.cz-mysli {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 34px;
+  padding: 4px 2px;
+  font-size: calc(16px * var(--tekst));
+  line-height: 1.4;
+}
+.cz-mysli > i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: cz-tetno 1.6s cubic-bezier(0.6, 0.1, 0.4, 0.9) infinite;
+}
+.cz-mysli-t {
+  animation: cz-wej 0.55s var(--out) both;
+}
+.cz-mysli-t b {
+  --m: #55534d;
+  --j: #b7b4ac;
+  font-weight: 500;
+  color: transparent;
+  background: linear-gradient(100deg, var(--m) 40%, var(--j) 50%, var(--m) 60%) 100% 0 / 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: cz-polysk 2.4s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+@keyframes cz-polysk {
+  to {
+    background-position: 0 0;
+  }
+}
+@keyframes cz-tetno {
+  0%,
+  100% {
+    transform: scale(0.65);
+    opacity: 0.4;
+  }
+  45% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+/* nowe wiadomości wjeżdżają miękko (ja od prawego dołu, reszta od dołu) */
+@media (prefers-reduced-motion: no-preference) {
+  .cz-m {
+    animation: cz-wej 0.5s var(--out) both;
+  }
+  .cz-ja {
+    animation-name: cz-wej-ja;
+  }
+  .cz-wejscie {
+    animation: cz-wej 0.6s var(--out) both;
+    animation-delay: var(--opoz, 0ms);
+  }
+}
+@keyframes cz-wej {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes cz-wej-ja {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(6px);
+  }
+}
+
+/* ---------- karty oprawek ---------- */
+.cz-zal {
+  align-self: stretch;
+}
+.cz-karty {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.cz-karty > .cz-wejscie {
+  min-width: 0;
+  display: flex;
+}
+.cz-karta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 8px 10px;
+  border-radius: 22px;
+  background: var(--kartka);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 8px 22px rgb(22 21 20 / 0.07);
+}
+.cz-foto {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  background: #e2e1dd;
+  border-radius: 16px;
+}
+.cz-foto img {
+  object-fit: cover;
+  transition:
+    transform 0.7s var(--out),
+    opacity 0.3s;
+}
+@media (hover: hover) {
+  .cz-foto:hover img {
+    transform: scale(1.06);
+  }
+}
+.cz-opis {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 4px;
+}
+.cz-opis b {
+  font-weight: 600;
+  font-size: calc(15px * var(--tekst));
+  line-height: 1.25;
+  min-width: 0;
+}
+.cz-opis span {
+  font-size: calc(14px * var(--tekst));
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.cz-kolory {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 4px;
+  min-width: 0;
+}
+.cz-kolory i {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(22 21 20 / 0.2);
+}
+.cz-kolory small {
+  font-size: calc(12px * var(--tekst));
+  color: var(--cicho);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-left: 2px;
+}
+.cz-stan {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: calc(12.5px * var(--tekst));
+  font-weight: 500;
+  padding: 0 4px;
+  color: var(--tusz);
+}
+.cz-stan::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--cicho);
+}
+.cz-stan.tak::before {
+  background: var(--zielen);
+}
+.cz-stan.ost::before {
+  background: var(--czerwien);
+}
+.cz-akcje {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 2px;
+}
+.cz-a {
+  flex: 1;
+  min-height: 38px;
+  padding: 0 8px;
+  border-radius: 19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: calc(14px * var(--tekst));
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  background: rgb(22 21 20 / 0.065);
+  transition:
+    background 0.25s,
+    color 0.25s,
+    transform 0.45s var(--out);
+}
+.cz-a.cz-a-ciemny {
+  background: var(--tusz);
+  color: #f4f3f0;
+}
+.cz-a:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.cz-a .ikona {
+  width: 16px;
+  height: 16px;
+}
+@media (hover: hover) {
+  .cz-a:not(:disabled):hover {
+    transform: translateY(-1px);
+    background: rgb(22 21 20 / 0.12);
+  }
+  .cz-a.cz-a-ciemny:hover {
+    background: #2a2928;
+  }
+}
+.cz-karty.jedna {
+  grid-template-columns: 1fr;
+}
+.cz-karty.jedna .cz-karta {
+  display: grid;
+  grid-template-columns: 46% 1fr;
+  grid-template-rows: auto auto auto 1fr;
+  column-gap: 12px;
+  row-gap: 6px;
+  align-items: start;
+}
+.cz-karty.jedna .cz-foto {
+  grid-row: 1/5;
+  height: 100%;
+  aspect-ratio: auto;
+  min-height: 130px;
+}
+.cz-karty.jedna .cz-opis {
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 4px;
+}
+.cz-karty.jedna .cz-akcje {
+  align-self: end;
+  flex-direction: column;
+}
+
+/* ---------- terminy, formularze, potwierdzenia, godziny ---------- */
+.cz-terminy,
+.cz-form,
+.cz-potw,
+.cz-godziny {
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--kartka);
+}
+.cz-terminy {
+  display: grid;
+  gap: 12px;
+}
+.cz-dzien b {
+  font-size: calc(14px * var(--tekst));
+  font-weight: 600;
+}
+.cz-godz {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+.cz-godz button {
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--linia);
+  font-size: calc(14px * var(--tekst));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background 0.22s,
+    color 0.22s;
+}
+@media (hover: hover) {
+  .cz-godz button:hover {
+    background: var(--tusz);
+    color: #f4f3f0;
+  }
+}
+.cz-godz .cicho {
+  font-size: calc(14px * var(--tekst));
+}
+.cz-potw {
+  padding: 14px 18px 16px;
+}
+.cz-potw .tab {
+  display: block;
+  font-size: 68px;
+  line-height: 0.78;
+  padding-top: 0.12em;
+  margin: 10px 0 6px;
+}
+.cz-potw p:last-child {
+  font-size: calc(15px * var(--tekst));
+  line-height: 1.45;
+}
+.cz-form {
+  display: grid;
+  gap: 10px;
+}
+.cz-form-tytul {
+  font-weight: 600;
+  font-size: calc(15px * var(--tekst));
+}
+.cz-termin {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: calc(14px * var(--tekst));
+  line-height: 1.35;
+}
+.cz-termin .tab {
+  font-size: 40px;
+  line-height: 0.8;
+  padding-top: 0.1em;
+}
+.cz-pole {
+  display: grid;
+  gap: 4px;
+  font-size: calc(13px * var(--tekst));
+  font-weight: 500;
+}
+.cz-pole input {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--color-pole);
+  box-shadow: inset 0 0 0 1.5px var(--color-pole-brzeg);
+  font-size: calc(16px * var(--tekst));
+  font-weight: 400;
+  outline: 0 solid transparent;
+  transition:
+    box-shadow 0.2s,
+    background 0.2s;
+}
+.cz-pole input:focus-visible {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--tusz);
+  outline: 3px solid var(--color-fokus);
+  outline-offset: 2px;
+}
+.cz-pole input[aria-invalid="true"] {
+  background: rgb(213 40 30 / 0.06);
+  box-shadow: inset 0 0 0 2px #b3231a;
+}
+.cz-form .komunikat-bledu {
+  color: #b3231a;
+}
+.cz-zgoda {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: calc(13.5px * var(--tekst));
+  line-height: 1.4;
+  cursor: pointer;
+}
+.cz-zgoda input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  accent-color: var(--tusz);
+}
+.cz-prywatnie {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: calc(12.5px * var(--tekst));
+  line-height: 1.4;
+  color: var(--cicho);
+}
+.cz-prywatnie .ikona {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+}
+.cz-uwaga-stan {
+  font-size: calc(13.5px * var(--tekst));
+  line-height: 1.4;
+}
+.cz-form .komunikat-bledu {
+  font-size: calc(13px * var(--tekst));
+}
+.cz-wyslij-form {
+  min-height: 46px;
+  border-radius: 23px;
+  background: var(--tusz);
+  color: #f4f3f0;
+  font-weight: 600;
+  font-size: calc(15px * var(--tekst));
+  transition:
+    opacity 0.25s,
+    transform 0.45s var(--out);
+}
+.cz-wyslij-form:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+@media (hover: hover) {
+  .cz-wyslij-form:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+}
+.cz-kolory-wybor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cz-kolory-wybor button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px 0 8px;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--linia);
+  font-size: calc(13.5px * var(--tekst));
+}
+.cz-kolory-wybor button[aria-checked="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--tusz);
+  font-weight: 600;
+}
+.cz-kolory-wybor i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(22 21 20 / 0.2);
+}
+.cz-zakladki {
+  justify-self: start;
+}
+.cz-godziny {
+  display: grid;
+  gap: 16px;
+}
+.cz-salon + .cz-salon {
+  padding-top: 14px;
+  border-top: 1px solid var(--linia);
+}
+.cz-salon-g {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+.cz-salon-g b {
+  font-size: calc(16px * var(--tekst));
+  font-weight: 600;
+}
+.cz-salon-g .cz-stan {
+  padding: 0;
+}
+.cz-salon ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: calc(14px * var(--tekst));
+  line-height: 1.5;
+}
+.cz-salon li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.cz-salon li span:first-child {
+  color: var(--cicho);
+}
+.cz-salon-a {
+  font-size: calc(13px * var(--tekst));
+  color: var(--cicho);
+  margin: 6px 0 8px;
+}
+
+/* ---------- dół okna: podpowiedzi i pole ---------- */
+.cz-dol {
+  flex: none;
+  padding: 4px 14px 12px;
+}
+.cz-chipy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 2px 10px;
+}
+/* niski ekran: podpowiedzi w jednym rzędzie, przewijane palcem albo kółkiem, żeby rozmowa miała miejsce */
+@media (max-height: 640px) {
+  .cz-chipy {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -14px;
+    padding: 2px 14px 8px;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 22px), transparent);
+    mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 22px), transparent);
+  }
+  .cz-chipy::-webkit-scrollbar {
+    display: none;
+  }
+  .cz-chip {
+    flex: none;
+    white-space: nowrap;
+  }
+  .cz-uwaga {
+    margin-top: 5px;
+  }
+  .cz-glowa {
+    padding-top: 12px;
+  }
+}
+.cz-chip {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.72);
+  box-shadow: inset 0 0 0 1px var(--linia);
+  font-size: calc(14px * var(--tekst));
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  transition:
+    background 0.25s,
+    transform 0.45s var(--out);
+}
+@media (hover: hover) {
+  .cz-chip:hover {
+    background: #fff;
+    transform: translateY(-1px);
+  }
+}
+.cz-pisz {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px 6px 6px 18px;
+  border-radius: 27px;
+  background: var(--color-pole);
+  box-shadow: inset 0 0 0 1.5px var(--color-pole-brzeg);
+  transition:
+    box-shadow 0.25s,
+    background 0.25s;
+}
+.cz-pisz:focus-within {
+  background: #fff;
+  /* jedna obwódka, po kształcie pola */
+  box-shadow: 0 0 0 2.5px var(--color-fokus);
+}
+.cz-pisz textarea {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  max-height: 124px;
+  padding: 10px 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  resize: none;
+  font-size: calc(16px * var(--tekst));
+  line-height: 1.5;
+}
+.cz-pisz textarea::placeholder {
+  color: var(--color-pole-podpowiedz);
+  opacity: 1;
+}
+.cz-wyslij {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tusz);
+  color: #f4f3f0;
+  transition:
+    opacity 0.25s,
+    transform 0.45s var(--out);
+}
+.cz-wyslij .ikona {
+  width: 20px;
+  height: 20px;
+}
+.cz-wyslij:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+@media (hover: hover) {
+  .cz-wyslij:not(:disabled):hover {
+    transform: translateY(-2px);
+  }
+}
+.cz-uwaga {
+  font-size: calc(12px * var(--tekst));
+  line-height: 1.3;
+  color: var(--cicho);
+  text-align: center;
+  margin-top: 8px;
+}
+
+/* ---------- kursor-duch zapasowy (panel bez powłoki) ---------- */
+.cz-duch {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.cz-duch.on,
+.cz-duch.rama {
+  opacity: 1;
+}
+.cz-duch:not(.on) .cz-duch-k {
+  opacity: 0;
+}
+.cz-duch-k {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  margin: -4px 0 0 -6px;
+  will-change: transform;
+}
+.cz-duch-k svg {
+  width: 30px;
+  height: 30px;
+  overflow: visible;
+  filter: drop-shadow(0 4px 8px rgb(22 21 20 / 0.25));
+}
+.cz-duch-k path {
+  fill: var(--tusz);
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.cz-duch-podpis {
+  position: absolute;
+  left: 30px;
+  top: 26px;
+  width: max-content;
+  max-width: 260px;
+  padding: 8px 13px;
+  border-radius: 14px;
+  background: var(--tusz);
+  color: #f4f3f0;
+  font-size: calc(13.5px * var(--tekst));
+  line-height: 1.35;
+  opacity: 0;
+  translate: 0 6px;
+  transition:
+    opacity 0.3s,
+    translate 0.45s var(--out);
+}
+.cz-duch-podpis.lewo {
+  left: auto;
+  right: 4px;
+}
+.cz-duch-podpis.on {
+  opacity: 1;
+  translate: 0 0;
+}
+.cz-duch-rama {
+  position: fixed;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 2px var(--color-fokus, #3f8cff),
+    0 0 0 8px rgb(63 140 255 / 0.18);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.cz-duch-rama.on {
+  opacity: 1;
+}
+.cz-duch-rama.klik {
+  animation: cz-klik 0.5s var(--out);
+}
+@keyframes cz-klik {
+  0% {
+    box-shadow:
+      0 0 0 2px var(--color-fokus, #3f8cff),
+      0 0 0 2px rgb(63 140 255 / 0.4);
+  }
+  100% {
+    box-shadow:
+      0 0 0 2px var(--color-fokus, #3f8cff),
+      0 0 0 14px rgb(63 140 255 / 0);
+  }
+}
+
+/* ---------- w panelu: wszystko mieszka w rogu kontenera ---------- */
+.cz.cz-w-panelu {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+.cz-w-panelu > .cz-kropla,
+.cz-w-panelu > .cz-okno {
+  pointer-events: auto;
+}
+.cz-w-panelu .cz-kropla {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 6;
+}
+.cz-w-panelu .cz-skora {
+  position: absolute;
+  z-index: 7;
+}
+.cz-w-panelu .cz-okno {
+  position: absolute;
+  z-index: 8;
+}
+.cz-w-panelu .cz-mgla {
+  display: none !important;
+}
+
+/* ciemny panel: kropla z ciemnego szkła (.glass.dark), jasny znak */
+.cz-ciemny .cz-kropla {
+  color: #f4f3f0;
+}
+.cz-ciemny .cz-sz-tafla {
+  background: linear-gradient(160deg, rgb(70 69 66 / 0.72), rgb(18 17 16 / 0.82));
+}
+.cz-ciemny .cz-sz-blask {
+  opacity: calc(var(--bi, 0.55) * 0.34);
+}
+.cz-ciemny .cz-sz-kr {
+  stroke: rgb(0 0 0 / 0.6);
+}
+.cz-ciemny .cz-sz-mid {
+  stop-color: rgb(255 255 255 / 0.16);
+}
+.cz-ciemny .cz-sz-cien {
+  opacity: 0.34;
+}
+.cz-ciemny .cz-nowe {
+  box-shadow: 0 0 0 2.5px #1b1a19;
+}
+.cz-ciemny .cz-skora > .g-pane {
+  background: linear-gradient(160deg, rgb(66 65 62 / 0.92), rgb(24 23 22 / 0.95));
+}
+.cz-ciemny .cz-okno {
+  color: #f0eeea;
+  --cicho: #b1aea7;
+  --linia: rgb(255 255 255 / 0.16);
+}
+.cz-ciemny .cz-znak {
+  background: linear-gradient(160deg, #4a4946, #1c1b1a);
+  color: #f4f3f0;
+  box-shadow:
+    0 0 0 0.75px rgb(0 0 0 / 0.6),
+    0 6px 14px rgb(0 0 0 / 0.3);
+}
+.cz-ciemny .cz-znak::after {
+  opacity: 0.55;
+}
+.cz-ciemny .cz-ikb:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+.cz-ciemny .cz-ja,
+.cz-ciemny .cz-wyslij,
+.cz-ciemny .cz-a.cz-a-ciemny,
+.cz-ciemny .cz-wyslij-form {
+  background: #f0eeea;
+  color: var(--tusz);
+}
+.cz-ciemny .cz-mysli-t b {
+  --m: #c9c6bf;
+  --j: #fff;
+}
+.cz-ciemny .cz-pisz {
+  background: rgb(255 255 255 / 0.08);
+}
+.cz-ciemny .cz-pisz,
+.cz-ciemny .cz-pole input {
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.42);
+}
+.cz-ciemny .cz-pisz:focus-within {
+  box-shadow: 0 0 0 2.5px #f0eeea;
+}
+.cz-ciemny .cz-pisz textarea::placeholder {
+  color: #a19e97;
+}
+.cz-ciemny .cz-chip,
+.cz-ciemny .cz-a,
+.cz-ciemny .cz-godz button,
+.cz-ciemny .cz-pole input {
+  background: rgb(255 255 255 / 0.08);
+  color: #f0eeea;
+}
+.cz-ciemny .cz-karta,
+.cz-ciemny .cz-terminy,
+.cz-ciemny .cz-potw,
+.cz-ciemny .cz-form,
+.cz-ciemny .cz-godziny {
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: none;
+}
+.cz-ciemny .cz-stan,
+.cz-ciemny .cz-powitanie {
+  color: #f0eeea;
+}
+.cz-ciemny .cz-lista {
+  scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cz *,
+  .cz,
+  .cz-duch,
+  .cz-duch * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
